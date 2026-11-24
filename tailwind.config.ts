@@ -11,8 +11,8 @@ const config: Config = {
         paper: "#F8FAFC",
       },
       fontFamily: {
-        sans: ["var(--font-roboto)", "sans-serif"],
-        display: ["var(--font-roboto)", "sans-serif"],
+        sans: ["var(--font-inter)", "sans-serif"],
+        display: ["var(--font-inter)", "sans-serif"],
       },
     },
   },

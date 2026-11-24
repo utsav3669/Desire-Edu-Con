@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd, { organizationSchema } from "@/components/JsonLd";
 import { site } from "@/lib/content";
 import "./globals.css";
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["100", "300", "400", "500", "700", "900"],
-  variable: "--font-roboto",
+const inter = localFont({
+  src: "../public/assets/fonts/InterVariable.woff2",
+  variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -25,5 +26,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f8fafc" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={roboto.variable}><head><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500&amp;display=swap" /></head><body><JsonLd data={organizationSchema} /><Header /><main>{children}</main><Footer /></body></html>;
+  return <html lang="en" className={inter.variable}><body><JsonLd data={organizationSchema} /><Header /><main>{children}</main><Footer /></body></html>;
 }
