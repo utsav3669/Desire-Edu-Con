@@ -1,4 +1,4 @@
-// File: C:\Users\acer\Downloads\Projects for Business\DesireEdu\app\layout.tsx
+// File: C:\Users\acer\Downloads\Projects for Business\Desire-Edu-Con\app\layout.tsx
 import * as entry from '../../../app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
