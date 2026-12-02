@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/lib/content";
 import { imageUrl } from "@/lib/images";
 
-export function pageMetadata(title: string, description: string, path: string, image = "/images/destinations/usa/new-york-city-skyline.webp"): Metadata {
+export function pageMetadata(title: string, description: string, path: string, image = "/images/about/advising-session.webp"): Metadata {
   const socialImage = imageUrl(image, 1200);
   return {
     title,

@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { imageSrcSet } from "@/lib/images";
 
 const clips = [
+  "/assets/hero-video/india-university-campus.mp4",
+  "/assets/hero-video/study-together.mp4",
   "/assets/hero-video/graduation-cap-toss.mp4",
-  "/assets/hero-video/university-campus.mp4",
   "/assets/hero-video/students-campus-life.mp4",
   "/assets/hero-video/students-library.mp4",
-  "/assets/hero-video/study-together.mp4",
   "/assets/hero-video/university-classroom.mp4",
 ];
+const poster = "/images/hero/india-university-campus-poster.webp";
 
 const FADE_SECONDS = 1.5;
 type Layer = 0 | 1;
@@ -79,7 +81,12 @@ export default function HeroVideoBackground() {
     if (transitioning.current) return;
     const clipIndex = indexesRef.current[incoming];
     const video = videos.current[incoming];
-    if (clipIndex < 0 || unavailable.current.has(clipIndex) || !video || video.readyState < 2) return;
+    if (clipIndex < 0 || unavailable.current.has(clipIndex) || !video) return;
+    if (video.readyState < 2) {
+      video.preload = "auto";
+      video.load();
+      return;
+    }
 
     video.muted = true;
     video.currentTime = 0;
@@ -204,7 +211,9 @@ export default function HeroVideoBackground() {
     <div className="hero-video-background" aria-hidden="true">
       <img
         className={`hero-video-poster${posterVisible ? " is-visible" : ""}`}
-        src="/images/hero/cambridge-kings-college-960.webp"
+        src="/images/hero/india-university-campus-poster-960.webp"
+        srcSet={imageSrcSet(poster)}
+        sizes="100vw"
         alt=""
         fetchPriority="high"
       />
@@ -216,11 +225,11 @@ export default function HeroVideoBackground() {
             ref={(element) => { videos.current[layer] = element; }}
             className={`hero-video-layer${activeLayer === layer ? " is-active" : ""}${brokenLayers[layer] ? " is-broken" : ""}`}
             src={clips[clipIndex]}
-            poster="/images/hero/cambridge-kings-college-960.webp"
+            poster="/images/hero/india-university-campus-poster-960.webp"
             muted
-            autoPlay
+            autoPlay={layer === activeLayer}
             playsInline
-            preload="auto"
+            preload={layer === activeLayer ? "auto" : "metadata"}
             tabIndex={-1}
             onCanPlay={() => handleCanPlay(layer)}
             onTimeUpdate={() => handleTimeUpdate(layer)}

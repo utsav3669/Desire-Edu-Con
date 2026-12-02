@@ -5,10 +5,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        navy: "#142C4E",
-        blue: "#1769AA",
-        red: "#E53946",
-        paper: "#F8FAFC",
+        brand: {
+          primary: "var(--brand-primary)",
+          secondary: "var(--brand-secondary)",
+        },
+        background: {
+          main: "var(--background-main)",
+          alt: "var(--background-alt)",
+        },
+        text: {
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+        },
+        border: "var(--border)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "sans-serif"],

@@ -1,22 +1,22 @@
 Homepage hero footage
 
-All six clips are local MP4 downloads from Pexels. Pexels marks the clips free to use under the Pexels license; attribution is not required.
+All six clips are local MP4 downloads from Pexels and are used under the Pexels license. Attribution is not required; creators and original source pages are listed here.
 Pexels license: https://www.pexels.com/license/
 
-graduation-cap-toss.mp4 — Pavel Danilyuk, “People Throwing Graduation Cap” (Pexels video 7945769)
+india-university-campus.mp4 - Samar L., "Vibrant University Campus Life in India" (Pexels video 36879537). Converted from the original 3840 x 2160, 60 fps footage to H.264 at 1920 x 1080, 30 fps. The responsive WebP poster is a frame extracted at 1.8 seconds.
+https://www.pexels.com/video/vibrant-university-campus-life-in-india-36879537/
+
+graduation-cap-toss.mp4 - Pavel Danilyuk, "People Throwing Graduation Cap" (Pexels video 7945769)
 https://www.pexels.com/video/people-throwing-graduation-cap-7945769/
 
-university-campus.mp4 — Media Hopper Studio, “University Campus on Sunny Day with Students Walking” (Pexels video 38684065)
-https://www.pexels.com/video/university-campus-on-sunny-day-with-students-walking-38684065/
-
-students-campus-life.mp4 — RDNE Stock project, “Group of College Students Walking at the Campus” (Pexels video 7683333)
+students-campus-life.mp4 - RDNE Stock project, "Group of College Students Walking at the Campus" (Pexels video 7683333)
 https://www.pexels.com/video/group-of-college-students-walking-at-the-campus-7683333/
 
-students-library.mp4 — Yan Krukau, “Group of People Studying in the Library” (Pexels video 8199398)
+students-library.mp4 - Yan Krukau, "Group of People Studying in the Library" (Pexels video 8199398)
 https://www.pexels.com/video/group-of-people-studying-in-the-library-8199398/
 
-study-together.mp4 — Mikhail Nilov, “Footage of People Working Together While Doing a Research” (Pexels video 9198355)
+study-together.mp4 - Mikhail Nilov, "Footage of People Working Together While Doing a Research" (Pexels video 9198355)
 https://www.pexels.com/video/footage-of-people-working-together-while-doing-a-research-9198355/
 
-university-classroom.mp4 — Yan Krukau, “College Students in Class” (Pexels video 8196805)
+university-classroom.mp4 - Yan Krukau, "College Students in Class" (Pexels video 8196805)
 https://www.pexels.com/video/college-students-in-class-8196805/

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock3, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
 import { countries, services, site } from "@/lib/content";
 import Brand from "@/components/Brand";
 
@@ -27,9 +27,12 @@ export default function Footer() {
         <div className="footer-contact">
           <span className="footer-label">Visit or call</span>
           <a href={`tel:${site.internationalPhone.replaceAll(" ", "")}`}><Phone size={16} />{site.phone}</a>
+          <a href={site.whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={16} />WhatsApp {site.whatsappPhone}<ArrowUpRight size={14} /></a>
           <span><MapPin size={16} />{site.address}</span>
           <span><Clock3 size={16} />{site.hours}</span>
           <a href={`mailto:${site.email}`}>{site.email}<ArrowUpRight size={14} /></a>
+          <span className="footer-label">Follow Desire</span>
+          {site.socials.map((social) => <a key={social.label} href={social.href} target="_blank" rel="noreferrer">{social.label}<ArrowUpRight size={14} /></a>)}
         </div>
       </div>
       <div className="shell footer-bottom">

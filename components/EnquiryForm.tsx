@@ -13,7 +13,7 @@ export default function EnquiryForm({ destination = "" }: { destination?: string
     const data = new FormData(form);
     if (String(data.get("company_website") || "").trim()) return;
     setState("opening");
-    const fields = ["Full name", "Email", "Phone number", "Preferred destination", "Interested course", "Highest academic qualification", "Percentage / GPA", "English test type", "Test score", "Message"];
+    const fields = ["Full name", "Email", "Phone number", "Preferred destination", "Interested course", "Preferred university", "Highest academic qualification", "Percentage / GPA", "English test type", "English test score", "Admissions test", "Admissions test score", "Message"];
     const body = fields.map((label) => `${label}: ${String(data.get(label) || "—")}`).join("\n");
     const subject = encodeURIComponent(`Study enquiry — ${String(data.get("Full name") || "New student")}`);
     const mailBody = encodeURIComponent(body);
@@ -35,11 +35,16 @@ export default function EnquiryForm({ destination = "" }: { destination?: string
       <label>Interested course<input name="Interested course" required placeholder="Course or subject" /></label>
       <label>Highest academic qualification<input name="Highest academic qualification" required placeholder="e.g. Grade 12, Bachelor’s" /></label>
     </div>
+    <label>Preferred university or college<input name="Preferred university" placeholder="If you have one in mind" /></label>
     <div className="form-row">
       <label>Percentage / GPA<input name="Percentage / GPA" required placeholder="Your latest result" /></label>
       <label>English test type<select name="English test type" defaultValue=""><option value="" disabled>Select if taken</option><option>IELTS</option><option>PTE</option><option>TOEFL</option><option>Other</option><option>Not taken yet</option></select></label>
     </div>
-    <label>Test score<input name="Test score" placeholder="If available" /></label>
+    <label>English test score<input name="English test score" placeholder="If available" /></label>
+    <div className="form-row">
+      <label>Admissions test<select name="Admissions test" defaultValue=""><option value="">Select if taken</option><option>SAT</option><option>GMAT</option><option>GRE</option><option>Other</option><option>Not taken yet</option></select></label>
+      <label>Admissions test score<input name="Admissions test score" placeholder="If available" /></label>
+    </div>
     <label>Message<textarea name="Message" rows={4} placeholder="What would you like to explore?" /></label>
     <label className="honeypot" aria-hidden="true">Website<input name="company_website" tabIndex={-1} autoComplete="off" /></label>
     <div className="form-submit-row"><button className="button button-primary" type="submit" disabled={state === "opening"}>{state === "opening" ? <LoaderCircle className="spin" size={17} /> : <>Send your enquiry <ArrowUpRight size={17} /></>}</button><span>Your details open in your email app. Nothing is stored on this website.</span></div>
