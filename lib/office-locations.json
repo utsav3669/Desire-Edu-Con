@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "kathmandu",
+    "city": "Kathmandu",
+    "designation": "Head Office",
+    "coordinates": [85.32397764295011, 27.705549379425534],
+    "precision": "office"
+  },
+  {
+    "slug": "itahari",
+    "city": "Itahari",
+    "designation": "Branch Office",
+    "coordinates": [87.258, 26.674],
+    "precision": "municipality"
+  }
+]

@@ -5,7 +5,8 @@ import Picture from "@/components/Picture";
 import HeroVideoBackground from "@/components/HeroVideoBackground";
 import SectionHeading from "@/components/SectionHeading";
 import Testimonials from "@/components/Testimonials";
-import CTASection from "@/components/CTASection";
+import OfficeLocations from "@/components/OfficeLocations";
+import GlobalDestinations from "@/components/GlobalDestinations";
 import JsonLd from "@/components/JsonLd";
 import { countries, institutions, posts, processSteps, services, site } from "@/lib/content";
 
@@ -76,10 +77,12 @@ export default function HomePage() {
 
     <section className="section story-section"><div className="shell story-layout"><div className="story-heading"><span className="eyebrow"><i />Student voices</span><h2>Real journeys. Real achievements.</h2><p>Read a student’s own words and see where their education journey led.</p><Link href="/about#student-stories" className="text-link">More about Desire <ArrowRight size={16} /></Link></div><Testimonials /></div></section>
 
+    <OfficeLocations />
+
     <section className="section shell"><SectionHeading eyebrow="A clear process" title="A steady way forward." copy="The right order helps make a complex application feel more manageable." /><div className="process-grid">{processSteps.map((step, i) => <div className="process-step" key={step}><b>0{i + 1}</b><span>{step}</span></div>)}</div><div style={{ marginTop: 28 }}><Link href="/services" className="text-link">How we can help <ArrowRight size={16} /></Link></div></section>
 
     <section className="section section-paper"><div className="shell"><SectionHeading eyebrow="The journal" title="Ideas for a more informed next step." copy="Practical notes on course research, applications and planning for study abroad." action={<Link href="/blog" className="text-link">Visit the journal <ArrowRight size={16} /></Link>} /><div className="journal-grid">{posts.slice(0,3).map((post) => <article className="journal-card" key={post.slug}><Link className="journal-image" href={`/blog/${post.slug}`}><Picture photo={post.image} alt="" width={700} /></Link><div className="journal-meta">{post.category}<i />{new Date(post.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</div><h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3><p>{post.excerpt}</p><div className="journal-footer"><span>{post.minutes} min read</span><Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}><ArrowUpRight size={16} /></Link></div></article>)}</div></div></section>
 
-    <CTASection />
+    <GlobalDestinations />
   </>;
 }

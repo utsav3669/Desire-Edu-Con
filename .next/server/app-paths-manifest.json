@@ -1,5 +1,1 @@
-{
-  "/universities/page": "app/universities/page.js",
-  "/page": "app/page.js",
-  "/study-abroad/[country]/page": "app/study-abroad/[country]/page.js"
-}
+{}
