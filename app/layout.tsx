@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import JsonLd, { organizationSchema } from "@/components/JsonLd";
+import JsonLd, { localBusinessSchema, organizationSchema } from "@/components/JsonLd";
 import { site } from "@/lib/content";
 import "./globals.css";
 
@@ -26,5 +26,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#034EA1" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={inter.variable}><body><JsonLd data={organizationSchema} /><Header /><main>{children}</main><Footer /></body></html>;
+  return <html lang="en" className={inter.variable}><body><JsonLd data={organizationSchema} /><JsonLd data={localBusinessSchema} /><Header /><main>{children}</main><Footer /></body></html>;
 }

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Mail, MapPin, Menu, MessageCircle, X } from "lucide-react";
-import { countries, services, site } from "@/lib/content";
+import { countries, site } from "@/lib/content";
+import { financeSections } from "@/lib/guide-content";
 import Brand from "@/components/Brand";
 
 export default function Header() {
@@ -51,28 +52,45 @@ export default function Header() {
         </button>
         <nav className={`main-nav ${open ? "nav-visible" : ""}`} aria-label="Main navigation">
           <Link href="/" aria-current={isActive("/") ? "page" : undefined} onClick={close}>Home</Link>
-          <Link href="/about" aria-current={isActive("/about") ? "page" : undefined} onClick={close}>About</Link>
           <div className="nav-dropdown">
-            <Link href="/services" className={isActive("/services") ? "is-active" : undefined} aria-current={pathname === "/services" ? "page" : undefined} onClick={close}>Services</Link>
-            <div className="dropdown-panel">
-              <Link href="/services" onClick={close} className="dropdown-all">All services <ArrowUpRight size={15} /></Link>
-              {services.map((s) => <Link key={s.slug} href={`/services/${s.slug}`} aria-current={pathname === `/services/${s.slug}` ? "page" : undefined} onClick={close}>{s.name}</Link>)}
-            </div>
-          </div>
-          <div className="nav-dropdown">
-            <Link href="/study-abroad" className={isActive("/study-abroad") ? "is-active" : undefined} aria-current={pathname === "/study-abroad" ? "page" : undefined} onClick={close}>Study abroad</Link>
+            <Link href="/study-abroad" className={isActive("/study-abroad") ? "is-active" : undefined} aria-current={pathname === "/study-abroad" ? "page" : undefined} onClick={close}>Destinations</Link>
             <div className="dropdown-panel destination-menu">
-              <Link href="/study-abroad" onClick={close} className="dropdown-all">Explore destinations <ArrowUpRight size={15} /></Link>
-              {countries.map((c) => <Link key={c.slug} href={`/study-abroad/${c.slug}`} aria-current={pathname === `/study-abroad/${c.slug}` ? "page" : undefined} onClick={close}><span>{c.flag}</span> {c.name}</Link>)}
+              <Link href="/study-abroad" onClick={close} className="dropdown-all">Explore all destinations <ArrowUpRight size={15} /></Link>
+              <span className="dropdown-label">Primary destinations</span>
+              {countries.filter((c) => ["new-zealand", "usa"].includes(c.slug)).map((c) => <Link key={c.slug} href={`/study-abroad/${c.slug}`} aria-current={pathname === `/study-abroad/${c.slug}` ? "page" : undefined} onClick={close}><span>{c.flag}</span> {c.name}</Link>)}
+              <span className="dropdown-label">Other destinations</span>
+              {countries.filter((c) => !["new-zealand", "usa"].includes(c.slug)).map((c) => <Link key={c.slug} href={`/study-abroad/${c.slug}`} onClick={close}><span>{c.flag}</span> {c.name}</Link>)}
             </div>
           </div>
-          <Link href="/universities" aria-current={isActive("/universities") ? "page" : undefined} onClick={close}>Universities</Link>
           <div className="nav-dropdown">
-            <Link href="/blog" className={isActive("/blog") || isActive("/interview-preparation") ? "is-active" : undefined} onClick={close}>Resources</Link>
-            <div className="dropdown-panel small-dropdown">
-              <Link href="/blog" aria-current={isActive("/blog") ? "page" : undefined} onClick={close}>Journal</Link>
-              <Link href="/interview-preparation" aria-current={isActive("/interview-preparation") ? "page" : undefined} onClick={close}>Interview preparation</Link>
+            <Link href="/plan-your-finances" className={isActive("/plan-your-finances") ? "is-active" : undefined} onClick={close}>Finances</Link>
+            <div className="dropdown-panel">
+              <Link href="/plan-your-finances" onClick={close} className="dropdown-all">Financial planning hub <ArrowUpRight size={15} /></Link>
+              {financeSections.map((item) => <Link key={item.slug} href={`/plan-your-finances/${item.slug}`} onClick={close}>{item.title}</Link>)}
             </div>
+          </div>
+          <div className="nav-dropdown">
+            <Link href="/courses" className={isActive("/courses") || isActive("/universities") ? "is-active" : undefined} onClick={close}>Courses</Link>
+            <div className="dropdown-panel small-dropdown"><Link href="/courses" onClick={close}>Course finder</Link><Link href="/universities" onClick={close}>University directory</Link></div>
+          </div>
+          <div className="nav-dropdown">
+            <Link href="/student-support" className={isActive("/student-support") || isActive("/prepare") || isActive("/arrival") ? "is-active" : undefined} onClick={close}>Student support</Link>
+            <div className="dropdown-panel small-dropdown"><Link href="/student-support" onClick={close}>After-arrival support</Link><Link href="/prepare" onClick={close}>Prepare for departure</Link><Link href="/arrival" onClick={close}>Arrival guides</Link><Link href="/appointments" onClick={close}>Counselling appointments</Link></div>
+          </div>
+          <Link href="/parents" className={isActive("/parents") ? "is-active" : undefined} aria-current={isActive("/parents") ? "page" : undefined} onClick={close}>Parents</Link>
+          <div className="nav-dropdown">
+            <Link href="/about" className={isActive("/about") ? "is-active" : undefined} aria-current={pathname === "/about" ? "page" : undefined} onClick={close}>About</Link>
+            <div className="dropdown-panel small-dropdown">
+              <Link href="/about#who-we-are" onClick={close}>Who We Are</Link>
+              <Link href="/about#our-team" onClick={close}>Our Team</Link>
+              <Link href="/about/team-office" onClick={close}>Team and office</Link>
+              <Link href="/services" onClick={close}>Services</Link>
+              <Link href="/success-stories" onClick={close}>Student stories</Link>
+            </div>
+          </div>
+          <div className="nav-dropdown">
+            <Link href="/blog" className={isActive("/blog") || isActive("/faqs") ? "is-active" : undefined} onClick={close}>Resources</Link>
+            <div className="dropdown-panel small-dropdown"><Link href="/scholarships" onClick={close}>Scholarships</Link><Link href="/faqs" onClick={close}>FAQs</Link><Link href="/blog" onClick={close}>Journal</Link><Link href="/interview-preparation" onClick={close}>Interview preparation</Link><Link href="/image-credits" onClick={close}>Image credits</Link></div>
           </div>
           <Link href="/contact" aria-current={isActive("/contact") ? "page" : undefined} onClick={close}>Contact</Link>
           <Link href="/contact" className="nav-cta" onClick={close}>Free consultation <ArrowUpRight size={15} /></Link>

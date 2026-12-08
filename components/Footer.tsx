@@ -14,7 +14,7 @@ export default function Footer() {
         </div>
         <div className="footer-col">
           <span className="footer-label">Explore</span>
-          <Link href="/about">About us</Link><Link href="/services">Our services</Link><Link href="/universities">Universities</Link><Link href="/interview-preparation">Interview preparation</Link><Link href="/blog">Journal</Link><Link href="/image-credits">Image credits</Link><Link href="/contact">Contact</Link>
+          <Link href="/about">About us</Link><Link href="/about/team-office">Team and office</Link><Link href="/services">Our services</Link><Link href="/courses">Course finder</Link><Link href="/universities">Universities</Link><Link href="/scholarships">Scholarships</Link><Link href="/parents">Parent information</Link><Link href="/student-support">Student support</Link><Link href="/appointments">Counselling appointment</Link><Link href="/faqs">FAQs</Link><Link href="/interview-preparation">Interview preparation</Link><Link href="/blog">Journal</Link><Link href="/image-credits">Image credits</Link><Link href="/contact">Contact</Link>
         </div>
         <div className="footer-col">
           <span className="footer-label">Services</span>

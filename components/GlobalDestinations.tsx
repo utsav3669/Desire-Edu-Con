@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { SVGProps } from "react";
 import { MapPin, MessageCircle, Phone } from "lucide-react";
 import destinationConfig from "@/lib/global-destinations.json";
 import generatedMap from "@/lib/generated-global-map.json";
@@ -17,6 +18,7 @@ type Destination = {
 type Origin = { kind: "origin"; name: string; coordinates: [number, number] };
 type Route = { slug: string; d: string; length: number; start: [number, number]; end: [number, number] };
 type MapData = { width: number; height: number; gridPath: string; origin: { point: [number, number] }; routes: Route[] };
+type TitledSvgGroupProps = SVGProps<SVGGElement> & { title: string };
 
 const config = destinationConfig as Array<Origin | Destination>;
 const origin = config.find((place): place is Origin => place.kind === "origin")!;
@@ -211,8 +213,10 @@ export default function GlobalDestinations() {
             const route = routeBySlug.get(destination.slug);
             if (!route) return null;
             const arrived = arrivedSlug === destination.slug;
+            const titleProps: TitledSvgGroupProps = { title: `${destination.city}, ${destination.country}` };
             return (
               <g
+                {...titleProps}
                 key={destination.slug}
                 className={`global-corridor-pin${priorityDestinationSlugs.has(destination.slug) ? " is-featured" : ""}${activeClass(destination.slug)}${arrived ? " is-arrived" : ""}`}
                 transform={`translate(${route.end[0]} ${route.end[1]})`}
@@ -232,7 +236,6 @@ export default function GlobalDestinations() {
                   }
                 }}
               >
-                <title>{destination.city}, {destination.country}</title>
                 {priorityDestinationSlugs.has(destination.slug) && <circle className="global-corridor-feature-halo" cy="-9" r="10" />}
                 <circle className="global-corridor-arrival" r="16" />
                 <g className="global-corridor-pin-visual">

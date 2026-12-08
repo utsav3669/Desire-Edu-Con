@@ -17,3 +17,14 @@ export const organizationSchema = {
   founder: { "@type": "Person", name: site.director, jobTitle: "Managing Director" },
   areaServed: "Nepal",
 };
+
+export const localBusinessSchema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: site.name,
+  url: site.domain,
+  telephone: site.internationalPhone,
+  email: site.email,
+  address: { "@type": "PostalAddress", streetAddress: "Dillibazar", addressLocality: "Kathmandu", addressCountry: "NP" },
+  areaServed: "Kathmandu, Nepal",
+};
