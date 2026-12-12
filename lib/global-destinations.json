@@ -1,0 +1,55 @@
+[
+  {
+    "kind": "origin",
+    "name": "Kathmandu, Nepal",
+    "coordinates": [85.324, 27.7172]
+  },
+  {
+    "kind": "destination",
+    "slug": "usa",
+    "country": "United States",
+    "city": "New York",
+    "coordinates": [-74.006, 40.7128],
+    "arcHeight": 92
+  },
+  {
+    "kind": "destination",
+    "slug": "uk",
+    "country": "United Kingdom",
+    "city": "Oxford",
+    "coordinates": [-1.2577, 51.752],
+    "arcHeight": 122
+  },
+  {
+    "kind": "destination",
+    "slug": "australia",
+    "country": "Australia",
+    "city": "Brisbane",
+    "coordinates": [153.0251, -27.4698],
+    "arcHeight": 110
+  },
+  {
+    "kind": "destination",
+    "slug": "ireland",
+    "country": "Ireland",
+    "city": "Dublin",
+    "coordinates": [-6.2603, 53.3498],
+    "arcHeight": 172
+  },
+  {
+    "kind": "destination",
+    "slug": "canada",
+    "country": "Canada",
+    "city": "Toronto",
+    "coordinates": [-79.3832, 43.6532],
+    "arcHeight": 142
+  },
+  {
+    "kind": "destination",
+    "slug": "new-zealand",
+    "country": "New Zealand",
+    "city": "Auckland",
+    "coordinates": [174.7633, -36.8485],
+    "arcHeight": 152
+  }
+]
