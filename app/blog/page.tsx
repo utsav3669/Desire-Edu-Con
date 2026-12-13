@@ -11,4 +11,4 @@ export default function BlogPage() {
     <section className="section shell"><BlogDirectory /></section>
     <CTASection title="Have a question after reading?" copy="Bring it to a counsellor and decide what to check next." />
   </>;
-}s
+}
