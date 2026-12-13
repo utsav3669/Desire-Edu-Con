@@ -10,7 +10,7 @@
     "country": "United States",
     "city": "New York",
     "coordinates": [-74.006, 40.7128],
-    "arcHeight": 92
+    "arcHeight": 48
   },
   {
     "kind": "destination",
@@ -18,7 +18,7 @@
     "country": "United Kingdom",
     "city": "Oxford",
     "coordinates": [-1.2577, 51.752],
-    "arcHeight": 122
+    "arcHeight": 58
   },
   {
     "kind": "destination",
@@ -26,7 +26,7 @@
     "country": "Australia",
     "city": "Brisbane",
     "coordinates": [153.0251, -27.4698],
-    "arcHeight": 110
+    "arcHeight": 54
   },
   {
     "kind": "destination",
@@ -34,7 +34,7 @@
     "country": "Ireland",
     "city": "Dublin",
     "coordinates": [-6.2603, 53.3498],
-    "arcHeight": 172
+    "arcHeight": 64
   },
   {
     "kind": "destination",
@@ -42,7 +42,7 @@
     "country": "Canada",
     "city": "Toronto",
     "coordinates": [-79.3832, 43.6532],
-    "arcHeight": 142
+    "arcHeight": 52
   },
   {
     "kind": "destination",
@@ -50,6 +50,6 @@
     "country": "New Zealand",
     "city": "Auckland",
     "coordinates": [174.7633, -36.8485],
-    "arcHeight": 152
+    "arcHeight": 62
   }
 ]

@@ -35,6 +35,7 @@ export default function GlobalDestinations() {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
+  const [motionAllowed, setMotionAllowed] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -51,9 +52,76 @@ export default function GlobalDestinations() {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
 
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotionAllowed(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!inView || !pageVisible || !motionAllowed) return;
+
+    const routes = map.routes.map((route) => ({
+      path: document.getElementById(`corridor-path-${route.slug}`) as SVGPathElement | null,
+      plane: document.getElementById(`corridor-plane-${route.slug}`) as SVGGElement | null,
+    })).filter((route): route is { path: SVGPathElement; plane: SVGGElement } => Boolean(route.path && route.plane));
+    if (!routes.length) return;
+
+    const lengths = routes.map(({ path }) => path.getTotalLength());
+    const flightDuration = 3600;
+    const pauseDuration = 520;
+    const loopDuration = flightDuration + pauseDuration;
+    const startTime = performance.now();
+    let frameId = 0;
+
+    const animate = (now: number) => {
+      const elapsed = (now - startTime) % loopDuration;
+      const flying = elapsed < flightDuration;
+
+      if (flying) {
+        const progress = elapsed / flightDuration;
+        const easedProgress = progress < 0.5
+          ? 4 * progress ** 3
+          : 1 - ((-2 * progress + 2) ** 3) / 2;
+        routes.forEach(({ path, plane }, index) => {
+          const length = lengths[index];
+          const distance = easedProgress * length;
+          const point = path.getPointAtLength(distance);
+          const tangentStart = path.getPointAtLength(Math.max(0, distance - 2));
+          const tangentEnd = path.getPointAtLength(Math.min(length, distance + 2));
+          const angle = Math.atan2(tangentEnd.y - tangentStart.y, tangentEnd.x - tangentStart.x) * (180 / Math.PI);
+
+          plane.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${angle})`);
+          plane.setAttribute("opacity", "1");
+          path.classList.add("is-flight-active");
+        });
+      } else {
+        routes.forEach(({ path, plane }) => {
+          plane.setAttribute("opacity", "0");
+          path.classList.remove("is-flight-active");
+        });
+      }
+
+      frameId = requestAnimationFrame(animate);
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(frameId);
+      routes.forEach(({ path, plane }) => {
+        plane.setAttribute("opacity", "0");
+        path.classList.remove("is-flight-active");
+      });
+    };
+  }, [inView, pageVisible, motionAllowed]);
+
+  const animationActive = inView && pageVisible && motionAllowed;
+
   return (
-    <section className={`global-destinations global-corridors${inView && pageVisible ? " is-running" : " is-paused"}`} ref={sectionRef} aria-labelledby="global-corridors-heading">
-      <div className={`global-corridors-map${inView && pageVisible ? " is-running" : " is-paused"}`}>
+    <section className={`global-destinations global-corridors${animationActive ? " is-running" : " is-paused"}`} ref={sectionRef} aria-labelledby="global-corridors-heading">
+      <div className={`global-corridors-map${animationActive ? " is-running" : " is-paused"}`}>
         <svg className="global-corridors-svg" viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Projected map of study destinations and flight corridors from Kathmandu">
           <title>International study corridors from Kathmandu, Nepal</title>
           <desc>Study destinations include {destinationNames.join(", ")}.</desc>
@@ -74,6 +142,13 @@ export default function GlobalDestinations() {
                 vectorEffect="non-scaling-stroke"
                 aria-hidden="true"
               />
+            </g>
+          ))}
+
+          {map.routes.map((route) => (
+            <g id={`corridor-plane-${route.slug}`} key={`plane-${route.slug}`} className="global-corridor-plane" opacity="0" aria-hidden="true">
+              <circle className="global-corridor-plane-halo" r="10" />
+              <path className="global-corridor-plane-shape" d="M22.4 11.1 13.2 9.2 8.4 3.5c-.6-.8-1.5-1.1-2.1-.7-.5.4-.6 1.2-.3 1.9l2.7 5.4-4.5-.9-2-1.6-1 .9 2.7 4.1v.8l-2.7 4.1 1 .9 2-1.6 4.5-.9L6 21.3c-.3.7-.2 1.5.3 1.9.6.4 1.5.1 2.1-.7l4.8-5.7 9.2-1.9c1-.2 1.6-1 1.6-1.9s-.6-1.7-1.6-1.9Z" transform="translate(-12 -12)" />
             </g>
           ))}
 

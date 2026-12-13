@@ -1,6 +1,10 @@
 {
+  "/about/page": "app/about/page.js",
   "/page": "app/page.js",
-  "/contact/page": "app/contact/page.js",
   "/study-abroad/page": "app/study-abroad/page.js",
-  "/_not-found/page": "app/_not-found/page.js"
+  "/courses/page": "app/courses/page.js",
+  "/plan-your-finances/[topic]/page": "app/plan-your-finances/[topic]/page.js",
+  "/success-stories/page": "app/success-stories/page.js",
+  "/plan-your-finances/page": "app/plan-your-finances/page.js",
+  "/parents/page": "app/parents/page.js"
 }

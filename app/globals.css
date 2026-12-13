@@ -741,9 +741,12 @@ p { color: var(--text-secondary); }
 .global-corridors-svg { display: block; width: min(100%,1680px); height: 100%; overflow: visible; margin-inline: auto; }
 .global-corridors-map image { pointer-events: none; }
 .global-corridor-route { transition: opacity .25s ease; }
-.global-corridor-route-dashes { opacity: .58; }
-.global-corridor-route.is-featured .global-corridor-route-dashes { stroke: #b9cde9; stroke-width: 1.65; opacity: .92; }
-.global-corridors-map.is-running .global-corridor-route.is-featured .global-corridor-route-dashes { animation: global-corridor-flow 22s linear infinite; }
+.global-corridor-route-dashes { opacity: .38; transition: stroke .35s ease, stroke-width .35s ease, opacity .35s ease; }
+.global-corridor-route.is-featured .global-corridor-route-dashes { stroke: #b9cde9; stroke-width: 1.45; opacity: .72; }
+.global-corridor-route-dashes.is-flight-active { stroke: #e6effc; stroke-width: 1.8; opacity: .96; }
+.global-corridor-plane { pointer-events: none; transition: opacity .24s ease; filter: drop-shadow(0 2px 4px rgba(1,8,18,.65)); }
+.global-corridor-plane-halo { fill: rgba(3,78,161,.72); stroke: rgba(226,238,255,.72); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.global-corridor-plane-shape { fill: #f7fbff; stroke: #14375f; stroke-width: .65; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
 .global-origin-pin { pointer-events: none; }
 .global-origin-visual { transform-box: fill-box; transform-origin: center; }
 .global-origin-ring { fill: var(--brand-secondary); opacity: .13; }
@@ -789,7 +792,6 @@ p { color: var(--text-secondary); }
 .global-corridors-origin-label i { width: 9px; height: 9px; flex: none; background: var(--brand-secondary); box-shadow: 0 0 16px rgba(237,31,41,.45); }
 .global-corridors-signature { justify-self: end; color: rgba(240,245,252,.9); text-align: right; }
 .global-corridors-mobile-destinations { display: none; }
-@keyframes global-corridor-flow { to { stroke-dashoffset: -24; } }
 @media (max-width: 1280px) {
   .global-corridors { min-height: 0; }
   .global-corridors-map { position: relative; z-index: 0; inset: auto; height: clamp(440px,64vw,680px); }
@@ -823,7 +825,7 @@ p { color: var(--text-secondary); }
   .global-corridors-signature { justify-self: start; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .global-corridor-pin-visual, .global-corridor-pin-shape, .global-corridor-label, .global-corridor-button { transition: none !important; }
+  .global-corridor-plane, .global-corridor-pin-visual, .global-corridor-pin-shape, .global-corridor-label, .global-corridor-button { transition: none !important; }
 }
 
 /* Homepage office locations */
