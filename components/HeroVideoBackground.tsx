@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { imageSrcSet } from "@/lib/images";
 
-const clips = [
+const defaultClips = [
   "/assets/hero-video/india-university-campus.mp4",
   "/assets/hero-video/study-together.mp4",
   "/assets/hero-video/graduation-cap-toss.mp4",
@@ -11,22 +11,26 @@ const clips = [
   "/assets/hero-video/students-library.mp4",
   "/assets/hero-video/university-classroom.mp4",
 ];
-const poster = "/images/hero/india-university-campus-poster.webp";
+const defaultPoster = "/images/hero/india-university-campus-poster.webp";
 
 const FADE_SECONDS = 1.5;
 type Layer = 0 | 1;
 type Pair = [number, number];
 type BrokenPair = [boolean, boolean];
 
-function nextPlayableIndex(after: number, unavailable: Set<number>, exclude = -1) {
-  for (let step = 1; step <= clips.length; step += 1) {
-    const candidate = (after + step) % clips.length;
+function nextPlayableIndex(after: number, unavailable: Set<number>, exclude = -1, clipCount = defaultClips.length) {
+  for (let step = 1; step <= clipCount; step += 1) {
+    const candidate = (after + step) % clipCount;
     if (!unavailable.has(candidate) && candidate !== exclude) return candidate;
   }
   return -1;
 }
 
-export default function HeroVideoBackground({ staticOnly = false, playWhenVisible = false }: { staticOnly?: boolean; playWhenVisible?: boolean }) {
+export default function HeroVideoBackground({ staticOnly = false, playWhenVisible = false, clips, poster: posterOverride }: { staticOnly?: boolean; playWhenVisible?: boolean; clips?: string[]; poster?: string }) {
+  const videoSources = clips?.filter((clip) => typeof clip === "string" && ((clip.startsWith("/") && !clip.startsWith("//")) || clip.startsWith("https://"))) ?? defaultClips;
+  const activeSources = videoSources.length ? videoSources : defaultClips;
+  const poster = posterOverride?.startsWith("/") || posterOverride?.startsWith("https://") ? posterOverride : defaultPoster;
+  const posterSet = poster.startsWith("/") ? imageSrcSet(poster) : undefined;
   const [isInView, setIsInView] = useState(!playWhenVisible);
   const [motionEnabled, setMotionEnabled] = useState(false);
   const [slotIndexes, setSlotIndexes] = useState<Pair>([0, 1]);
@@ -75,7 +79,7 @@ export default function HeroVideoBackground({ staticOnly = false, playWhenVisibl
     setActiveLayer(incoming);
     setPosterVisible(false);
 
-    const preloadIndex = nextPlayableIndex(incomingClip, unavailable.current);
+    const preloadIndex = nextPlayableIndex(incomingClip, unavailable.current, -1, activeSources.length);
     if (preloadIndex >= 0) replaceSlot(outgoing, preloadIndex);
   };
 
@@ -120,7 +124,7 @@ export default function HeroVideoBackground({ staticOnly = false, playWhenVisibl
     if (layer === activeLayerRef.current) {
       if (transitioning.current && pendingLayer.current !== null) return;
       setPosterVisible(true);
-      const candidate = nextPlayableIndex(clipIndex, unavailable.current);
+      const candidate = nextPlayableIndex(clipIndex, unavailable.current, -1, activeSources.length);
       if (candidate >= 0) {
         recoveryClip.current = candidate;
         const incomingLayer = (1 - layer) as Layer;
@@ -134,7 +138,7 @@ export default function HeroVideoBackground({ staticOnly = false, playWhenVisibl
       return;
     }
 
-    const candidate = nextPlayableIndex(clipIndex, unavailable.current, activeClipRef.current);
+    const candidate = nextPlayableIndex(clipIndex, unavailable.current, activeClipRef.current, activeSources.length);
     if (candidate >= 0) replaceSlot(layer, candidate);
   };
 
@@ -168,7 +172,7 @@ export default function HeroVideoBackground({ staticOnly = false, playWhenVisibl
       return;
     }
 
-    const candidate = nextPlayableIndex(activeClipRef.current, unavailable.current, activeClipRef.current);
+    const candidate = nextPlayableIndex(activeClipRef.current, unavailable.current, activeClipRef.current, activeSources.length);
     if (candidate >= 0) replaceSlot(upcomingLayer, candidate);
     else {
       activeVideo.currentTime = 0;
@@ -227,8 +231,8 @@ export default function HeroVideoBackground({ staticOnly = false, playWhenVisibl
     <div ref={container} className="hero-video-background" aria-hidden="true">
       <img
         className={`hero-video-poster${posterVisible ? " is-visible" : ""}`}
-        src="/images/hero/india-university-campus-poster-960.webp"
-        srcSet={imageSrcSet(poster)}
+        src={poster}
+        srcSet={posterSet}
         sizes="100vw"
         alt=""
         fetchPriority="high"
@@ -240,8 +244,8 @@ export default function HeroVideoBackground({ staticOnly = false, playWhenVisibl
             key={layer}
             ref={(element) => { videos.current[layer] = element; }}
             className={`hero-video-layer${activeLayer === layer ? " is-active" : ""}${brokenLayers[layer] ? " is-broken" : ""}`}
-            src={clips[clipIndex]}
-            poster="/images/hero/india-university-campus-poster-960.webp"
+            src={activeSources[clipIndex]}
+            poster={poster}
             muted
             autoPlay={layer === activeLayer}
             playsInline

@@ -9,6 +9,8 @@ import { FinancialReadinessAssessment, StudyCostCalculator } from "@/components/
 import { financeDocumentTopics, financeSections } from "@/lib/guide-content";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { site } from "@/lib/content";
+import { getPublishedRecord } from "@/lib/cms/public";
+import { mergeRoutePageSections } from "@/lib/cms/route-page-sections";
 
 const pageCopy: Record<string, { intro: string; sections: { title: string; body: string; bullets?: string[] }[]; links: { label: string; href: string }[] }> = {
   "financial-documents": {
@@ -45,28 +47,41 @@ const pageCopy: Record<string, { intro: string; sections: { title: string; body:
 
 export function generateStaticParams() { return financeSections.map(({ slug }) => ({ topic: slug })); }
 export async function generateMetadata({ params }: { params: { topic: string } }) {
-  const page = financeSections.find(({ slug }) => slug === params.topic);
-  if (!page) return {};
-  return pageMetadata(page.title, page.description, `/plan-your-finances/${page.slug}`);
+  const [page, record] = await Promise.all([Promise.resolve(financeSections.find(({ slug }) => slug === params.topic)), getPublishedRecord("financialGuides", params.topic)]);
+  if (!page && !record) return {};
+  const title = typeof record?.data.title === "string" ? record.data.title : record?.title ?? page?.title ?? "Study finance guide";
+  const description = typeof record?.data.description === "string" ? record.data.description : String(page?.description ?? "Study finance planning information and guidance.");
+  return pageMetadata(title, description, `/plan-your-finances/${params.topic}`);
 }
 
-export default function FinanceTopicPage({ params }: { params: { topic: string } }) {
-  const page = financeSections.find(({ slug }) => slug === params.topic);
-  if (!page) notFound();
-  const copy = pageCopy[page.slug];
+export default async function FinanceTopicPage({ params }: { params: { topic: string } }) {
+  const [staticPage, record, pageRecord] = await Promise.all([Promise.resolve(financeSections.find(({ slug }) => slug === params.topic)), getPublishedRecord("financialGuides", params.topic), getPublishedRecord("pages", "finance-guide-detail")]);
+  if (!staticPage && !record) notFound();
+  const sections = mergeRoutePageSections("finance-guide-detail", pageRecord?.data?.sections);
+  const page = {
+    slug: params.topic,
+    title: typeof record?.data.title === "string" ? record.data.title : record?.title ?? staticPage?.title ?? "Study finance guide",
+    description: typeof record?.data.description === "string" ? record.data.description : String(staticPage?.description ?? "Study finance planning information and guidance."),
+  };
+  const data = record?.data ?? {};
+  const safeSections = Array.isArray(data.sections) ? data.sections.filter((value): value is { title: string; body: string; bullets?: string[] } => Boolean(value && typeof value === "object" && typeof (value as Record<string, unknown>).title === "string" && typeof (value as Record<string, unknown>).body === "string")) : undefined;
+  const safeLinks = Array.isArray(data.links) ? data.links.filter((value): value is { label: string; href: string } => Boolean(value && typeof value === "object" && typeof (value as Record<string, unknown>).label === "string" && typeof (value as Record<string, unknown>).href === "string" && String((value as Record<string, unknown>).href).startsWith("https://"))) : undefined;
+  const copy = typeof data.intro === "string" || safeSections || safeLinks
+    ? { intro: typeof data.intro === "string" ? data.intro : pageCopy[page.slug]?.intro ?? page.description, sections: safeSections ?? pageCopy[page.slug]?.sections ?? [], links: safeLinks ?? pageCopy[page.slug]?.links ?? [] }
+    : pageCopy[page.slug];
   const schema = breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Plan your finances", item: `${site.domain}/plan-your-finances` }, { name: page.title, item: `${site.domain}/plan-your-finances/${page.slug}` }]);
   return <>
     <JsonLd data={schema} />
-    <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Plan your finances", href: "/plan-your-finances" }, { label: page.title }]} /><span className="eyebrow"><i />Financial planning</span><h1>{page.title}.</h1><p>{copy?.intro || page.description}</p></div><div className="page-hero-aside"><p>Information checked 8 December 2026. Destination requirements can change; follow the official source before applying.</p></div></div></section>
+    {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Plan your finances", href: "/plan-your-finances" }, { label: page.title }]} /><span className="eyebrow"><i />{String(sections.hero.eyebrow)}</span><h1>{page.title}{String(sections.hero.titleSuffix)}</h1><p>{copy?.intro || page.description}</p></div><div className="page-hero-aside"><p>{String(sections.hero.aside)}</p></div></div></section>}
     <section className="section shell finance-topic-content">
       {page.slug === "study-cost-calculator" && <StudyCostCalculator />}
       {page.slug === "financial-readiness" && <FinancialReadinessAssessment />}
       {page.slug === "financial-documents" && <div className="document-topic-grid">{financeDocumentTopics.map(([title, body]) => <article className="document-topic" key={title}><span className="eyebrow"><i />Evidence guide</span><h2>{title}</h2><p><strong>What it is and why it may matter.</strong> {body}</p><div><strong>Collect and organise</strong><p>Keep the original record, confirm names and dates match, and file it beside a short note explaining what it shows. Use the checklist requested by the institution or authority.</p></div><div><strong>Common mistake</strong><p>Do not alter a document or present an estimate as confirmed evidence. Ask a counsellor if the record is incomplete or difficult to explain.</p></div><p><Link className="text-link" href="/appointments">Discuss this document <ArrowRight size={15} /></Link></p></article>)}</div>}
-      {copy && <div className="finance-reading-content">{copy.sections.map((section) => <article className="finance-reading-block" key={section.title}><span className="eyebrow"><i />Planning guide</span><h2>{section.title}</h2><p>{section.body}</p>{section.bullets && <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}<div className="finance-official-links"><h2>Official sources</h2>{copy.links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowRight size={15} /></a>)}</div></div>}
+      {sections.reading.visible !== false && copy && <div className="finance-reading-content">{copy.sections.map((section) => <article className="finance-reading-block" key={section.title}><span className="eyebrow"><i />{String(sections.reading.blockEyebrow)}</span><h2>{section.title}</h2><p>{section.body}</p>{section.bullets && <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}<div className="finance-official-links"><h2>{String(sections.reading.sourcesHeading)}</h2>{copy.links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowRight size={15} /></a>)}</div></div>}
     </section>
-    {page.slug === "financial-documents" && <section className="section section-paper"><div className="shell finance-warning"><span className="eyebrow"><i />Important</span><h2>Never fabricate or temporarily borrow funds to create a misleading balance.</h2><p>Show a genuine, traceable funding plan. If you are unsure what a record means, ask for help before changing or submitting it.</p><div className="finance-official-links">{(copy?.links || []).map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowRight size={15} /></a>)}</div></div></section>}
-    {page.slug === "sponsor-and-family-income" && <section className="section section-paper"><div className="shell"><h2>Questions to discuss with your family</h2><div className="country-section-grid">{["Who is contributing and how are you related?", "Where did each funding source come from?", "Which records explain income and regular commitments?", "Is any amount repayable or time-limited?"].map((item, index) => <article className="country-info-block" key={item}><span className="eyebrow"><i />0{index + 1}</span><h3>{item}</h3><p>Write down the answer accurately and confirm which evidence the institution or authority requests.</p></article>)}</div></div></section>}
-    <FAQList items={[["Does this page decide if I qualify for a visa?", "No. This is general financial planning information. Only the relevant authority decides an application."], ["Are costs and rules guaranteed to stay current?", "No. Costs and rules change. Follow the official source linked on this page and confirm details for your programme and situation."], ["Are my calculator or assessment answers saved?", "No. These tools run in your browser and do not send or save your answers."]] as [string, string][]} title="Financial planning questions" />
-    <CTASection title="Want to review your documents together?" copy="Bring questions about the records and sources that still need clarification." button="Choose a counselling time" />
+    {page.slug === "financial-documents" && sections.warning.visible !== false && <section className="section section-paper"><div className="shell finance-warning"><span className="eyebrow"><i />{String(sections.warning.eyebrow)}</span><h2>{String(sections.warning.heading)}</h2><p>{String(sections.warning.copy)}</p><div className="finance-official-links">{(copy?.links || []).map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label} <ArrowRight size={15} /></a>)}</div></div></section>}
+    {page.slug === "sponsor-and-family-income" && sections.familyQuestions.visible !== false && <section className="section section-paper"><div className="shell"><h2>{String(sections.familyQuestions.heading)}</h2><div className="country-section-grid">{(Array.isArray(sections.familyQuestions.questions) ? sections.familyQuestions.questions : []).map((item, index) => <article className="country-info-block" key={String(item)}><span className="eyebrow"><i />0{index + 1}</span><h3>{String(item)}</h3><p>{String(sections.familyQuestions.itemCopy)}</p></article>)}</div></div></section>}
+    {sections.faqs.visible !== false && <FAQList items={sections.faqs.items as [string, string][]} title={String(sections.faqs.title)} />}
+    {sections.callToAction.visible !== false && <CTASection title={String(sections.callToAction.title)} copy={String(sections.callToAction.copy)} button={String(sections.callToAction.button)} href={String(sections.callToAction.href)} />}
   </>;
 }

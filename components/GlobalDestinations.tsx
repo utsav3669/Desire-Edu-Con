@@ -31,7 +31,25 @@ const destinationSummary = destinationNames.length > 1
   ? `${destinationNames.slice(0, -1).join(", ")}, and ${destinationNames[destinationNames.length - 1]}`
   : destinationNames[0] ?? "our destinations";
 
-export default function GlobalDestinations() {
+type GlobalDestinationCopy = {
+  eyebrow?: string; headingLine1?: string; headingLine2?: string; descriptionPrefix?: string;
+  primaryLabel?: string; primaryUrl?: string; secondaryLabel?: string; address?: string;
+  phoneOne?: string; phoneOneInternational?: string; phoneTwo?: string; phoneTwoInternational?: string;
+  originLabel?: string; mapFooterLabel?: string; signature?: string;
+};
+const defaultCopy: Required<GlobalDestinationCopy> = {
+  eyebrow: "PUTALISADAK-29, KATHMANDU · DIRECT EMBASSY & UNIVERSITY CORRIDORS",
+  headingLine1: "Ready to Begin Your", headingLine2: "International Journey?",
+  descriptionPrefix: "Our advisors help you compare courses, entry requirements and application steps across the destinations Desire supports:",
+  primaryLabel: "BOOK FREE COUNSELLING", primaryUrl: "/contact", secondaryLabel: "INQUIRE ON WHATSAPP",
+  address: "Putalisadak-29, Kathmandu, Nepal", phoneOne: "01-4513517", phoneOneInternational: "+97714513517",
+  phoneTwo: "9841323688", phoneTwoInternational: "+9779841323688",
+  originLabel: "ORIGIN: KATHMANDU, NEPAL (27.7172° N, 85.3240° E)", mapFooterLabel: "GEOGRAPHICALLY PROJECTED DESTINATIONS",
+  signature: "SEC INTERNATIONAL STUDY CORRIDORS",
+};
+
+export default function GlobalDestinations({ content = {} }: { content?: GlobalDestinationCopy }) {
+  const copy = { ...defaultCopy, ...content };
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
@@ -192,25 +210,25 @@ export default function GlobalDestinations() {
         </div>
 
         <article className="global-corridors-card">
-          <p className="global-corridors-eyebrow">PUTALISADAK-29, KATHMANDU <span>•</span> DIRECT EMBASSY &amp; UNIVERSITY CORRIDORS</p>
-          <h2 id="global-corridors-heading"><span>Ready to Begin Your</span><strong>International Journey?</strong></h2>
-          <p className="global-corridors-copy">Our advisors help you compare courses, entry requirements and application steps across the destinations Desire supports: {destinationSummary}.</p>
+          <p className="global-corridors-eyebrow">{copy.eyebrow}</p>
+          <h2 id="global-corridors-heading"><span>{copy.headingLine1}</span><strong>{copy.headingLine2}</strong></h2>
+          <p className="global-corridors-copy">{copy.descriptionPrefix} {destinationSummary}.</p>
           <div className="global-corridors-actions">
-            <a className="global-corridors-button global-corridors-button-red" href="/contact">BOOK FREE COUNSELLING <span aria-hidden="true">→</span></a>
-            <a className="global-corridors-button global-corridors-button-outline" href={site.whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={15} /> INQUIRE ON WHATSAPP</a>
+            <a className="global-corridors-button global-corridors-button-red" href={copy.primaryUrl.startsWith("/") && !copy.primaryUrl.startsWith("//") ? copy.primaryUrl : "/contact"}>{copy.primaryLabel} <span aria-hidden="true">→</span></a>
+            <a className="global-corridors-button global-corridors-button-outline" href={site.whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={15} /> {copy.secondaryLabel}</a>
           </div>
           <div className="global-corridors-contact">
-            <span><MapPin size={15} />Putalisadak-29, Kathmandu, Nepal</span>
-            <span><Phone size={15} /><a href="tel:+97714513517">01-4513517</a><i>/</i><a href="tel:+9779841323688">9841323688</a></span>
+            <span><MapPin size={15} />{copy.address}</span>
+            <span><Phone size={15} /><a href={`tel:${copy.phoneOneInternational}`}>{copy.phoneOne}</a><i>/</i><a href={`tel:${copy.phoneTwoInternational}`}>{copy.phoneTwo}</a></span>
           </div>
         </article>
       </div>
 
       <div className="global-corridors-bottom-bar">
         <div className="global-corridors-bottom-inner">
-          <span className="global-corridors-origin-label"><i />ORIGIN: KATHMANDU, NEPAL (27.7172° N, 85.3240° E)</span>
-          <span>{destinations.length} GEOGRAPHICALLY PROJECTED DESTINATIONS</span>
-          <span className="global-corridors-signature">SEC INTERNATIONAL STUDY CORRIDORS</span>
+          <span className="global-corridors-origin-label"><i />{copy.originLabel}</span>
+          <span>{destinations.length} {copy.mapFooterLabel}</span>
+          <span className="global-corridors-signature">{copy.signature}</span>
         </div>
       </div>
       <p className="sr-only">A world map showing study destination routes from Kathmandu, Nepal to {destinations.map((destination) => `${destination.city}, ${destination.country}`).join(", ")}.</p>

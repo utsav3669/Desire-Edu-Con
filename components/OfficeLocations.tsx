@@ -21,20 +21,22 @@ type NepalMap = {
   offices: Office[];
 };
 type TitledSvgGroupProps = SVGProps<SVGGElement> & { title: string };
+type CmsBranch = { name: string; address: string; phone: string; internationalPhone: string; email: string; directionsUrl: string };
+type OfficeCopy = { eyebrow?: string; heading?: string; headingLead?: string; headingAccent?: string; description?: string; officeEyebrow?: string; officeName?: string; directionsLabel?: string; mapNote?: string; directionsUrl?: string; address?: string; phone?: string; internationalPhone?: string; email?: string };
 
 const map = generatedMap as unknown as NepalMap;
 const kathmandu = map.offices.find((office) => office.slug === "kathmandu")!;
 const confirmedOffices = map.offices.filter((office) => office.slug === "kathmandu");
 const kathmanduDirections = "https://maps.app.goo.gl/cZUoShkdEvpEDvaw6";
 
-export default function OfficeLocations() {
+export default function OfficeLocations({ branches = [], content = {} }: { branches?: CmsBranch[]; content?: OfficeCopy }) {
   return (
       <section className="office-locations-section" aria-label="Desire Kathmandu head office">
       <div className="shell">
         <SectionHeading
-          eyebrow="Visit Desire"
-          title={<>Our Kathmandu <span className="blue-word">head office.</span></>}
-          copy="Find the confirmed Dillibazar contact details and directions for Desire Educational Consultancy."
+          eyebrow={content.eyebrow ?? "Visit Desire"}
+          title={content.heading ?? <>{content.headingLead ?? "Our Kathmandu"} <span className="blue-word">{content.headingAccent ?? "head office."}</span></>}
+          copy={content.description ?? "Find the confirmed Dillibazar contact details and directions for Desire Educational Consultancy."}
         />
 
         <div className="office-location-layout">
@@ -70,19 +72,29 @@ export default function OfficeLocations() {
 
           <div className="office-cards">
             <article className="office-info-card">
-              <div className="office-card-topline"><span className="office-card-icon"><MapPin size={18} /></span><span className="office-card-designation">HEAD OFFICE</span></div>
-              <h3>Kathmandu Office</h3>
+              <div className="office-card-topline"><span className="office-card-icon"><MapPin size={18} /></span><span className="office-card-designation">{content.officeEyebrow ?? "HEAD OFFICE"}</span></div>
+              <h3>{content.officeName ?? "Kathmandu Office"}</h3>
               <div className="office-card-details">
-                <span><MapPin size={15} />{site.address}</span>
-                <a href={`tel:${site.internationalPhone.replaceAll(" ", "")}`}><Phone size={15} />{site.phone}</a>
-                <a href={`mailto:${site.email}`}><Mail size={15} />{site.email}</a>
+                <span><MapPin size={15} />{content.address ?? site.address}</span>
+                <a href={`tel:${(content.internationalPhone ?? site.internationalPhone).replaceAll(" ", "")}`}><Phone size={15} />{content.phone ?? site.phone}</a>
+                <a href={`mailto:${content.email ?? site.email}`}><Mail size={15} />{content.email ?? site.email}</a>
               </div>
-              <a className="office-directions-link" href={kathmanduDirections} target="_blank" rel="noreferrer">Get Directions <ArrowUpRight size={15} /></a>
+              <a className="office-directions-link" href={content.directionsUrl?.startsWith("https://") ? content.directionsUrl : kathmanduDirections} target="_blank" rel="noreferrer">{content.directionsLabel ?? "Get Directions"} <ArrowUpRight size={15} /></a>
             </article>
+            {branches.filter((branch) => branch.name && branch.name.toLowerCase() !== "head office").map((branch) => <article className="office-info-card" key={branch.name}>
+              <div className="office-card-topline"><span className="office-card-icon"><MapPin size={18} /></span><span className="office-card-designation">BRANCH OFFICE</span></div>
+              <h3>{branch.name}</h3>
+              <div className="office-card-details">
+                {branch.address && <span><MapPin size={15} />{branch.address}</span>}
+                {branch.phone && <a href={`tel:${(branch.internationalPhone || branch.phone).replaceAll(" ", "")}`}><Phone size={15} />{branch.phone}</a>}
+                {branch.email && <a href={`mailto:${branch.email}`}><Mail size={15} />{branch.email}</a>}
+              </div>
+              {branch.directionsUrl.startsWith("https://") && <a className="office-directions-link" href={branch.directionsUrl} target="_blank" rel="noreferrer">{content.directionsLabel ?? "Get Directions"} <ArrowUpRight size={15} /></a>}
+            </article>)}
 
           </div>
         </div>
-        <p className="office-map-note">Only locations with confirmed contact information are shown.</p>
+        <p className="office-map-note">{content.mapNote ?? "Only locations with confirmed contact information are shown."}</p>
       </div>
     </section>
   );

@@ -1,4 +1,11 @@
 node_modules
+.next/
 scratch/
+.next-dev*/
+
+# Local credentials and deployment environment files (keep .env.example tracked).
+.env
+.env.*
+!.env.example
 
 scratch/

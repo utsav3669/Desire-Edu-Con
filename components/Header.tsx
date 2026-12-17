@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Mail, MapPin, Menu, MessageCircle, X } from "lucide-react";
 import { countries, site } from "@/lib/content";
 import { financeSections } from "@/lib/guide-content";
+import type { MainNavigationItem } from "@/lib/cms/navigation";
 import Brand from "@/components/Brand";
 
-export default function Header() {
+export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?: typeof site; mainNavigation?: MainNavigationItem[] | null }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -30,17 +31,17 @@ export default function Header() {
       <div className="contact-bar">
         <div className="contact-bar-inner shell">
           <div className="contact-bar-links">
-            <a className="contact-whatsapp" href={site.whatsappUrl} aria-label={`Chat on WhatsApp at ${site.whatsappPhone}`}>
+            <a className="contact-whatsapp" href={siteInfo.whatsappUrl} aria-label={`Chat on WhatsApp at ${siteInfo.whatsappPhone}`}>
               <MessageCircle size={14} aria-hidden="true" />
-              <span>WhatsApp {site.whatsappPhone}</span>
+              <span>WhatsApp {siteInfo.whatsappPhone}</span>
             </a>
-            <a className="contact-location" href="https://maps.app.goo.gl/cZUoShkdEvpEDvaw6" target="_blank" rel="noreferrer" aria-label={`Find us at ${site.address}`}>
+            <a className="contact-location" href="https://maps.app.goo.gl/cZUoShkdEvpEDvaw6" target="_blank" rel="noreferrer" aria-label={`Find us at ${siteInfo.address}`}>
               <MapPin size={14} aria-hidden="true" />
-              <span>{site.address}</span>
+              <span>{siteInfo.address}</span>
             </a>
-            <a className="contact-email" href={`mailto:${site.email}`}>
+            <a className="contact-email" href={`mailto:${siteInfo.email}`}>
               <Mail size={14} aria-hidden="true" />
-              <span>{site.email}</span>
+              <span>{siteInfo.email}</span>
             </a>
           </div>
         </div>
@@ -51,6 +52,18 @@ export default function Header() {
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
         <nav className={`main-nav ${open ? "nav-visible" : ""}`} aria-label="Main navigation">
+          {mainNavigation ? mainNavigation.map((item) => {
+            const active = isActive(item.href);
+            if (item.children?.length) return <div className="nav-dropdown" key={item.href + item.label}>
+              <Link href={item.href} className={active ? "is-active" : undefined} aria-current={pathname === item.href ? "page" : undefined} onClick={close}>{item.label}</Link>
+              <div className={`dropdown-panel ${item.panelClass ?? "small-dropdown"}`}>
+                {item.children.map((child, index) => child.sectionLabel
+                  ? <span className="dropdown-label" key={`section-${index}`}>{child.label}</span>
+                  : <Link key={`${child.href}-${child.label}`} href={child.href} className={child.all ? "dropdown-all" : undefined} aria-current={pathname === child.href ? "page" : undefined} onClick={close}>{child.prefix && <span>{child.prefix}</span>} {child.label}{child.all && <> <ArrowUpRight size={15} /></>}</Link>)}
+              </div>
+            </div>;
+            return <Link key={item.href + item.label} href={item.href} className={`${active ? "is-active" : ""}${item.cta ? " nav-cta" : ""}`} aria-current={active ? "page" : undefined} onClick={close}>{item.label}{item.cta && <> <ArrowUpRight size={15} /></>}</Link>;
+          }) : <>
           <Link href="/" aria-current={isActive("/") ? "page" : undefined} onClick={close}>Home</Link>
           <div className="nav-dropdown">
             <Link href="/study-abroad" className={isActive("/study-abroad") ? "is-active" : undefined} aria-current={pathname === "/study-abroad" ? "page" : undefined} onClick={close}>Destinations</Link>
@@ -94,6 +107,7 @@ export default function Header() {
           </div>
           <Link href="/contact" aria-current={isActive("/contact") ? "page" : undefined} onClick={close}>Contact</Link>
           <Link href="/contact" className="nav-cta" onClick={close}>Free consultation <ArrowUpRight size={15} /></Link>
+          </>}
         </nav>
       </div>
     </header>

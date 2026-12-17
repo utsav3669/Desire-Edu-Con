@@ -1,5 +1,7 @@
 import Breadcrumb from "@/components/Breadcrumb";
 import { pageMetadata } from "@/lib/metadata";
+import { getPublishedRecord, getPublishedRecords } from "@/lib/cms/public";
+import { mergeRoutePageSections } from "@/lib/cms/route-page-sections";
 
 export const metadata = pageMetadata("Image Credits and Sources", "Photograph authors, source pages and licenses for images used on Desire Educational Consultancy’s website.", "/image-credits");
 
@@ -38,9 +40,37 @@ const videoCredits = [
   { title: "College students in class", author: "Yan Krukau", file: "public/assets/hero-video/university-classroom.mp4", source: "https://www.pexels.com/video/college-students-in-class-8196805/" },
 ];
 
-export default function ImageCreditsPage() {
+export default async function ImageCreditsPage() {
+  const [cmsCredits, pageRecord] = await Promise.all([getPublishedRecords("imageCredits"), getPublishedRecord("pages", "image-credits")]);
+  const sections = mergeRoutePageSections("image-credits", pageRecord?.data?.sections);
+  const resolvedCredits = cmsCredits === null ? [
+    ...credits.map((item) => ({ ...item, isVideo: false })),
+    ...videoCredits.map((item) => ({ ...item, license: "Pexels License", licenseUrl: "https://www.pexels.com/license/", use: "Hero video background", isVideo: true })),
+  ] : cmsCredits.map((record) => {
+    const data = record.data ?? {};
+    const asset = String(data.asset ?? "");
+    const urls = Array.isArray(data.assets) ? data.assets.filter((item): item is string => typeof item === "string") : [];
+    const safeUrl = (value: unknown) => {
+      if (typeof value !== "string") return "";
+      try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : ""; } catch { return ""; }
+    };
+    return {
+      title: record.title,
+      author: String(data.creator ?? "Unknown creator"),
+      file: urls.length ? urls.join(", ") : asset,
+      source: safeUrl(data.sourceUrl),
+      license: String(data.license ?? "License not recorded"),
+      licenseUrl: safeUrl(data.licenseUrl),
+      use: Array.isArray(data.usage) ? data.usage.filter((item): item is string => typeof item === "string").join(", ") : "Website media",
+      isVideo: asset.includes("/hero-video/") || asset.toLowerCase().endsWith(".mp4"),
+    };
+  });
+  const photoCredits = resolvedCredits.filter((item) => !item.isVideo);
+  const videoItems = resolvedCredits.filter((item) => item.isVideo);
+  const text = (section: Record<string, unknown>, key: string, fallback: string) => typeof section[key] === "string" ? section[key] as string : fallback;
   return <>
-    <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Image credits" }]} /><span className="eyebrow"><i />Image sources</span><h1>Good work deserves good credit.</h1><p>Every photograph and video used on this site is listed with its creator, original source and license. Pexels stock images are illustrative; the people shown are not confirmed Desire students, staff or clients and do not imply endorsement.</p></div><div className="page-hero-aside"><p>Files are delivered as responsive WebP derivatives. Where a Creative Commons license requires it, those adapted files are shared under the same license.</p></div></div></section>
-    <section className="section shell"><div className="country-section-grid">{credits.map((credit) => <article className="country-info-block" key={credit.file}><span className="eyebrow"><i />{credit.license}</span><h3>{credit.title}</h3><p>Creator: <a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a></p><p>Website files: <code>{credit.file}</code></p><p>Used for: {credit.use}</p><p><a className="text-link" href={credit.source} target="_blank" rel="noreferrer">Original photo</a> · <a className="text-link" href={credit.licenseUrl} target="_blank" rel="noreferrer">License details</a></p></article>)}</div><h2>Video sources</h2><div className="country-section-grid">{videoCredits.map((clip) => <article className="country-info-block" key={clip.file}><span className="eyebrow"><i />Pexels License</span><h3>{clip.title}</h3><p>Creator: <a href={clip.source} target="_blank" rel="noreferrer">{clip.author}</a></p><p>Website file: <code>{clip.file}</code></p><p><a className="text-link" href={clip.source} target="_blank" rel="noreferrer">Original video</a>  |  <a className="text-link" href="https://www.pexels.com/license/" target="_blank" rel="noreferrer">License details</a></p></article>)}</div><p className="review-note">Image sources reviewed 30 November 2026. WebP versions were resized and optimized; layouts may crop images responsively with CSS. Pexels contributors are credited with links to their original photos and video pages. Creative Commons sources retain the attribution and license links shown with each image.</p></section>
+    {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Image credits" }]} /><span className="eyebrow"><i />{text(sections.hero, "eyebrow", "Image sources")}</span><h1>{text(sections.hero, "heading", "Good work deserves good credit.")}</h1><p>{text(sections.hero, "description", "Review the image and video sources used across the existing Desire website.")}</p></div><div className="page-hero-aside"><p>{text(sections.hero, "aside", "Files are delivered as responsive WebP derivatives.")}</p></div></div></section>}
+    {sections.credits.visible !== false && <section className="section shell"><h2>{text(sections.credits, "heading", "Image sources")}</h2><p>{text(sections.credits, "description", "Photograph sources, creators and licenses.")}</p><div className="country-section-grid">{photoCredits.map((credit) => <article className="country-info-block" key={credit.file}><span className="eyebrow"><i />{credit.license}</span><h3>{credit.title}</h3><p>Creator: {credit.source ? <a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a> : credit.author}</p><p>Website files: <code>{credit.file}</code></p><p>Used for: {credit.use}</p><p>{credit.source && <a className="text-link" href={credit.source} target="_blank" rel="noreferrer">Original source</a>} · {credit.licenseUrl && <a className="text-link" href={credit.licenseUrl} target="_blank" rel="noreferrer">License details</a>}</p></article>)}</div><p className="review-note">{text(sections.credits, "reviewNote", "Image sources and license details are listed with each item.")}</p></section>}
+    {sections.videos.visible !== false && <section className="section section-paper"><div className="shell"><h2>{text(sections.videos, "heading", "Video sources")}</h2><p>{text(sections.videos, "description", "Video clips and their source information.")}</p><div className="country-section-grid">{videoItems.map((clip) => <article className="country-info-block" key={clip.file}><span className="eyebrow"><i />{clip.license}</span><h3>{clip.title}</h3><p>Creator: {clip.source ? <a href={clip.source} target="_blank" rel="noreferrer">{clip.author}</a> : clip.author}</p><p>Website file: <code>{clip.file}</code></p><p>{clip.source && <a className="text-link" href={clip.source} target="_blank" rel="noreferrer">Original video</a>} | {clip.licenseUrl && <a className="text-link" href={clip.licenseUrl} target="_blank" rel="noreferrer">License details</a>}</p></article>)}</div></div></section>}
   </>;
 }

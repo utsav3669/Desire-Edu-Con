@@ -5,25 +5,56 @@ import { notFound } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
 import CTASection from "@/components/CTASection";
-import { courseCatalogue } from "@/lib/course-catalogue";
+import { courseCatalogue, type CourseRecord } from "@/lib/course-catalogue";
 import { site } from "@/lib/content";
 import { breadcrumbSchema, pageMetadata } from "@/lib/metadata";
+import { getPublishedRecord, getPublishedRecords } from "@/lib/cms/public";
+import { mergeRoutePageSections } from "@/lib/cms/route-page-sections";
 
 export function generateStaticParams() {
   return courseCatalogue.map((course) => ({ slug: course.id }));
 }
 
-function getCourse(slug: string) { return courseCatalogue.find((course) => course.id === slug); }
+export const dynamicParams = true;
+
+function secureUrl(value: unknown) {
+  if (typeof value !== "string") return "";
+  try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : ""; } catch { return ""; }
+}
+
+async function getCourse(slug: string): Promise<CourseRecord | undefined> {
+  const rows = await getPublishedRecords("courses");
+  const record = rows?.find((item) => item.slug === slug);
+  if (!record) return courseCatalogue.find((course) => course.id === slug);
+  const data = record.data ?? {};
+  const text = (key: string) => typeof data[key] === "string" ? String(data[key]) : "";
+  return {
+    id: record.slug ?? slug,
+    title: record.title,
+    countrySlug: text("countrySlug") === "new-zealand" ? "new-zealand" : "usa",
+    country: text("country") || "Confirm destination",
+    level: text("level"), subject: text("subject"), institution: text("institution"), location: text("location"),
+    qualification: text("qualification"), duration: text("duration"), intake: text("intake"),
+    tuitionMin: Number(data.tuitionMin) || 0, tuitionMax: Number(data.tuitionMax) || 0,
+    currency: text("currency") === "NZD" ? "NZD" : "USD",
+    tuitionYear: text("tuitionYear") || undefined, tuitionLabel: text("tuitionLabel"), tuitionNote: text("tuitionNote"),
+    officialUrl: secureUrl(data.officialUrl), admissionsUrl: secureUrl(data.admissionsUrl),
+    englishRequirementsUrl: secureUrl(data.englishRequirementsUrl) || undefined, tuitionUrl: secureUrl(data.tuitionUrl),
+    durationUrl: secureUrl(data.durationUrl) || undefined, intakeUrl: secureUrl(data.intakeUrl) || undefined,
+    reviewedAt: text("reviewedAt") || "2026-12-08",
+  };
+}
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const course = getCourse(params.slug);
+  const course = await getCourse(params.slug);
   if (!course) return { title: "Programme not found" };
   return pageMetadata(`${course.title} at ${course.institution}`, `Programme outline, source-linked tuition estimate, duration and intake information for ${course.title} at ${course.institution}. Verify current details with the institution.`, `/courses/${course.id}`);
 }
 
-export default function CourseProfilePage({ params }: { params: { slug: string } }) {
-  const course = getCourse(params.slug);
+export default async function CourseProfilePage({ params }: { params: { slug: string } }) {
+  const [course, pageRecord] = await Promise.all([getCourse(params.slug), getPublishedRecord("pages", "course-detail")]);
   if (!course) notFound();
+  const sections = mergeRoutePageSections("course-detail", pageRecord?.data?.sections);
   const url = `${site.domain}/courses/${course.id}`;
   const courseSchema = { "@context": "https://schema.org", "@type": "Course", name: course.title, description: `${course.qualification} programme at ${course.institution}; details are subject to confirmation by the institution.`, provider: { "@type": "CollegeOrUniversity", name: course.institution }, url: course.officialUrl };
   const links = [
@@ -33,18 +64,18 @@ export default function CourseProfilePage({ params }: { params: { slug: string }
     { label: "Tuition source", href: course.tuitionUrl },
     ...(course.durationUrl ? [{ label: "Duration source", href: course.durationUrl }] : []),
     ...(course.intakeUrl ? [{ label: "Intake and application dates", href: course.intakeUrl }] : []),
-  ];
+  ].filter((link) => link.href);
   return <>
     <JsonLd data={courseSchema} /><JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Courses", item: `${site.domain}/courses` }, { name: course.title, item: url }])} />
-    <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} /><span className="eyebrow"><i />Source-linked programme profile</span><h1>{course.title}</h1><p>{course.institution} · {course.location} · {course.qualification}</p></div><div className="page-hero-aside"><p>This profile is a research starting point. The institution sets admission decisions, live intakes, fees, programme delivery and exact requirements.</p><span>Sources last checked 8 December 2026</span></div></div></section>
+    {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} /><span className="eyebrow"><i />{String(sections.hero.eyebrow)}</span><h1>{course.title}</h1><p>{course.institution} · {course.location} · {course.qualification}</p></div><div className="page-hero-aside"><p>{String(sections.hero.aside)}</p><span>{String(sections.hero.sourceDateLabel)} {course.reviewedAt}</span></div></div></section>}
     <section className="section shell"><div className="course-profile-layout">
-      <article className="course-profile-card"><span className="eyebrow"><i />Programme snapshot</span><h2>What to check for this option.</h2><dl className="course-profile-facts"><div><dt>Destination</dt><dd>{course.country}</dd></div><div><dt>Study level</dt><dd>{course.level}</dd></div><div><dt>Subject</dt><dd>{course.subject}</dd></div><div><dt>Qualification</dt><dd>{course.qualification}</dd></div><div><dt>Duration</dt><dd>{course.duration}</dd></div><div><dt>Current intake reference</dt><dd>{course.intake}</dd></div></dl></article>
-      <article className="course-profile-card course-cost-card"><span className="eyebrow"><i />Published cost reference</span><h2>{course.tuitionLabel}</h2><p>{course.tuitionNote}</p><p>Use this as a reference for comparison, not a personal quote. Confirm the exact amount for your course choices, study load and intended year.</p><Link className="button button-primary" href="/plan-your-finances/study-cost-calculator">Add costs to your budget <ArrowRight size={15} /></Link></article>
+      {sections.snapshot.visible !== false && <article className="course-profile-card"><span className="eyebrow"><i />{String(sections.snapshot.eyebrow)}</span><h2>{String(sections.snapshot.heading)}</h2><dl className="course-profile-facts">{(["country", "level", "subject", "qualification", "duration", "intake"] as const).map((key) => <div key={key}><dt>{String((sections.snapshot.fields as Record<string, unknown>)[key])}</dt><dd>{course[key]}</dd></div>)}</dl></article>}
+      {sections.cost.visible !== false && <article className="course-profile-card course-cost-card"><span className="eyebrow"><i />{String(sections.cost.eyebrow)}</span><h2>{course.tuitionLabel}</h2><p>{course.tuitionNote}</p><p>{String(sections.cost.comparisonNote)}</p><Link className="button button-primary" href={String(sections.cost.href)}>{String(sections.cost.button)} <ArrowRight size={15} /></Link></article>}
     </div>
-      <article className="course-profile-sources"><span className="eyebrow"><i />Confirm requirements directly</span><h2>Official programme and application sources.</h2><div className="course-source-grid">{links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={15} /></a>)}</div></article>
-      <p className="review-note">Entry requirements, tuition and intakes may change or vary by applicant. This profile does not guarantee admission, a scholarship or a visa outcome.</p>
-      <div className="profile-next-links"><Link className="text-link" href="/courses">Back to the course finder <ArrowRight size={15} /></Link><Link className="text-link" href="/appointments">Discuss your shortlist <ArrowRight size={15} /></Link></div>
+      {sections.sources.visible !== false && <article className="course-profile-sources"><span className="eyebrow"><i />{String(sections.sources.eyebrow)}</span><h2>{String(sections.sources.heading)}</h2><div className="course-source-grid">{links.map((link) => { const key = link.label === "Official programme page" ? "programme" : link.label === "Entry requirements" ? "entry" : link.label === "English proficiency requirements" ? "english" : link.label === "Tuition source" ? "tuition" : link.label === "Duration source" ? "duration" : "intake"; return <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{String((sections.sources.links as Record<string, unknown>)[key])}<ArrowUpRight size={15} /></a>; })}</div></article>}
+      {sections.reviewNote.visible !== false && <p className="review-note">{String(sections.reviewNote.text)}</p>}
+      {sections.nextLinks.visible !== false && <div className="profile-next-links"><Link className="text-link" href="/courses">{String(sections.nextLinks.finder)} <ArrowRight size={15} /></Link><Link className="text-link" href="/appointments">{String(sections.nextLinks.consultation)} <ArrowRight size={15} /></Link></div>}
     </section>
-    <CTASection title="Compare another option." copy="Use the destination and annual tuition filters to keep your shortlist organised." button="Return to course finder" href="/courses" />
+    {sections.callToAction.visible !== false && <CTASection title={String(sections.callToAction.title)} copy={String(sections.callToAction.copy)} button={String(sections.callToAction.button)} href={String(sections.callToAction.href)} />}
   </>;
 }

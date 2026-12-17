@@ -2,11 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const videoSrc = "/assets/hero-video/students-campus-life.mp4";
-const posterSrc = "/images/hero/india-university-campus-poster-960.webp";
-
 /** A single, lazy-starting video keeps the editorial section from decoding two clips at once. */
-export default function StudentLifeVideo() {
+export default function StudentLifeVideo({ videoSrc = "/assets/hero-video/students-campus-life.mp4", posterSrc = "/images/hero/india-university-campus-poster-960.webp", label = "Student life · in motion" }: { videoSrc?: string; posterSrc?: string; label?: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
@@ -51,7 +48,7 @@ export default function StudentLifeVideo() {
         />
       )}
       <img className="student-life-poster" src={posterSrc} alt="" loading="lazy" />
-      <span className="home-video-label"><i /> Student life · in motion</span>
+      <span className="home-video-label"><i /> {label}</span>
     </div>
   );
 }

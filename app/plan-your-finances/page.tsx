@@ -7,15 +7,25 @@ import JsonLd from "@/components/JsonLd";
 import { financeSections } from "@/lib/guide-content";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { site } from "@/lib/content";
+import { getPublishedRecord, getPublishedRecords } from "@/lib/cms/public";
+import { mergeRoutePageSections } from "@/lib/cms/route-page-sections";
 
 export const metadata = pageMetadata("Plan Your Study Finances", "A practical study budget, financial readiness check and document guidance for students and families planning study abroad.", "/plan-your-finances");
 
-export default function FinanceHubPage() {
+export default async function FinanceHubPage() {
+  const [cmsGuides, pageRecord] = await Promise.all([getPublishedRecords("financialGuides"), getPublishedRecord("pages", "plan-your-finances")]);
+  const pageSections = mergeRoutePageSections("plan-your-finances", pageRecord?.data?.sections);
+  const guides = cmsGuides?.filter((record) => record.slug && record.slug !== "hub").map((record) => ({
+    slug: record.slug as string,
+    title: typeof record.data.title === "string" ? record.data.title : record.title,
+    description: typeof record.data.description === "string" ? record.data.description : "",
+  }));
+  const sections = guides?.length ? guides : financeSections;
   return <>
     <JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Plan your finances", item: `${site.domain}/plan-your-finances` }])} />
-    <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Plan your finances" }]} /><span className="eyebrow"><i />A clearer picture before you commit</span><h1>Plan your study finances.</h1><p>Bring tuition, living costs, travel and funding evidence into one practical plan. Use verified figures from your institution and official guidance.</p></div><div className="page-hero-aside"><p>All tools are frontend planning aids. They do not assess visa eligibility, store personal data or replace official requirements.</p></div></div></section>
-    <section className="section shell"><SectionHeading eyebrow="Choose a next step" title="Build a plan you can explain." copy="Start with an estimate, review the records behind your funding, and confirm destination requirements from official sources." /><div className="finance-hub-grid">{financeSections.map((item, index) => <Link className="finance-hub-card" href={`/plan-your-finances/${item.slug}`} key={item.slug}><span className="finance-hub-number">0{index + 1}</span><div><h2>{item.title}</h2><p>{item.description}</p><span className="text-link">Explore this guide <ArrowRight size={15} /></span></div><ArrowUpRight className="finance-card-arrow" size={18} /></Link>)}</div></section>
-    <section className="section section-paper"><div className="shell finance-hub-callout"><div><span className="eyebrow"><i />Keep your records truthful</span><h2>Good planning starts with the real source of funds.</h2><p>Desire does not recommend fabricated income, artificial bank balances, temporary borrowed funds or misleading financial documents. If a record is difficult to explain, ask how to document it accurately.</p></div><Link className="button button-primary" href="/appointments">Talk through your plan <ArrowRight size={16} /></Link></div></section>
-    <CTASection title="Make your next decision with more clarity." copy="A counsellor can help you organise questions and identify which figures still need confirmation." button="Request a counselling time" />
+    {pageSections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Plan your finances" }]} /><span className="eyebrow"><i />{String(pageSections.hero.eyebrow)}</span><h1>{String(pageSections.hero.heading)}</h1><p>{String(pageSections.hero.description)}</p></div><div className="page-hero-aside"><p>{String(pageSections.hero.aside)}</p></div></div></section>}
+    {pageSections.guides.visible !== false && <section className="section shell"><SectionHeading eyebrow={String(pageSections.guides.eyebrow)} title={String(pageSections.guides.heading)} copy={String(pageSections.guides.description)} /><div className="finance-hub-grid">{sections.map((item, index) => <Link className="finance-hub-card" href={`/plan-your-finances/${item.slug}`} key={item.slug}><span className="finance-hub-number">{String(index + 1).padStart(2, "0")}</span><div><h2>{item.title}</h2><p>{item.description}</p><span className="text-link">{String(pageSections.guides.linkLabel)} <ArrowRight size={15} /></span></div><ArrowUpRight className="finance-card-arrow" size={18} /></Link>)}</div></section>}
+    {pageSections.integrity.visible !== false && <section className="section section-paper"><div className="shell finance-hub-callout"><div><span className="eyebrow"><i />{String(pageSections.integrity.eyebrow)}</span><h2>{String(pageSections.integrity.heading)}</h2><p>{String(pageSections.integrity.description)}</p></div><Link className="button button-primary" href={String(pageSections.integrity.href)}>{String(pageSections.integrity.button)} <ArrowRight size={16} /></Link></div></section>}
+    {pageSections.callToAction.visible !== false && <CTASection title={String(pageSections.callToAction.title)} copy={String(pageSections.callToAction.copy)} button={String(pageSections.callToAction.button)} href={String(pageSections.callToAction.href)} />}
   </>;
 }
