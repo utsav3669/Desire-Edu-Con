@@ -45,10 +45,22 @@ export async function POST(request: Request) {
     sourcePath: clean(body.sourcePath, 180) || "/contact",
   };
   if (kind === "enquiry") {
-    data.destination = clean(body.destination, 100);
-    data.studyLevel = clean(body.studyLevel, 80);
-    data.intake = clean(body.intake, 100);
-    if (!data.destination || !data.studyLevel || !data.intake) return invalid("Choose a destination and study level, and enter an intended intake.");
+    if (body.formVariant === "counselling-modal") {
+      const highestQualification = clean(body.highestQualification, 120);
+      const gpaPercentage = clean(body.gpaPercentage, 80);
+      const destination = clean(body.destination, 100);
+      const message = clean(body.message, 2000);
+      if (!highestQualification || !gpaPercentage) return invalid("Choose your highest qualification and enter your GPA or percentage.");
+      data.highestQualification = highestQualification;
+      data.gpaPercentage = gpaPercentage;
+      if (destination) data.destination = destination;
+      if (message) data.message = message;
+    } else {
+      data.destination = clean(body.destination, 100);
+      data.studyLevel = clean(body.studyLevel, 80);
+      data.intake = clean(body.intake, 100);
+      if (!data.destination || !data.studyLevel || !data.intake) return invalid("Choose a destination and study level, and enter an intended intake.");
+    }
   } else {
     data.appointmentType = clean(body.appointmentType, 80);
     data.preferredDate = clean(body.preferredDate, 10);

@@ -146,7 +146,7 @@ export default function GlobalDestinations({ content = {} }: { content?: GlobalD
           <image href="/maps/global-destinations.svg" x="0" y="0" width={map.width} height={map.height} preserveAspectRatio="none" aria-hidden="true" />
 
           {map.routes.map((route, index) => (
-            <g key={route.slug} className={`global-corridor-route${priorityDestinationSlugs.has(route.slug) ? " is-featured" : ""}`}>
+            <g key={`route-${route.slug}`} className={`global-corridor-route${priorityDestinationSlugs.has(route.slug) ? " is-featured" : ""}`}>
               <path
                 id={`corridor-path-${route.slug}`}
                 className="global-corridor-route-dashes"
@@ -185,7 +185,7 @@ export default function GlobalDestinations({ content = {} }: { content?: GlobalD
             return (
               <g
                 {...titleProps}
-                key={destination.slug}
+                key={`destination-${destination.slug}`}
                 className={`global-corridor-pin${priorityDestinationSlugs.has(destination.slug) ? " is-featured" : ""}`}
                 transform={`translate(${route.end[0]} ${route.end[1]})`}
                 tabIndex={0}
