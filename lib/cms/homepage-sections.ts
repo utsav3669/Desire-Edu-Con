@@ -91,9 +91,9 @@ export const homepageSectionDefaults = {
   },
   universities: {
     visible: true,
-    eyebrow: "University directory",
-    heading: "Discover your academic possibilities.",
-    description: "Browse institutions featured on the current Desire website. Every listing is a starting point for your own research, not a claim of partnership.",
+    eyebrow: "Featured universities",
+    heading: "Featured universities to begin your research.",
+    description: "Explore published university records from the Desire directory. Confirm current courses and entry requirements with each institution.",
     linkLabel: "Browse directory",
     linkUrl: "/universities",
     introEyebrow: "A first look",

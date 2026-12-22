@@ -7,7 +7,6 @@ import Brand from "@/components/Brand";
 export default function Footer({ siteInfo = site, footerNavigation }: { siteInfo?: typeof site; footerNavigation?: FooterNavigationGroup[] | null }) {
   return (
     <footer className="site-footer">
-      <div className="footer-flag-banner" aria-hidden="true" />
       <div className="shell footer-main">
         <div className="footer-brand-col">
           <Brand light />

@@ -214,7 +214,13 @@ export default function GlobalDestinations({ content = {} }: { content?: GlobalD
           <h2 id="global-corridors-heading"><span>{copy.headingLine1}</span><strong>{copy.headingLine2}</strong></h2>
           <p className="global-corridors-copy">{copy.descriptionPrefix} {destinationSummary}.</p>
           <div className="global-corridors-actions">
-            <a className="global-corridors-button global-corridors-button-red" href={copy.primaryUrl.startsWith("/") && !copy.primaryUrl.startsWith("//") ? copy.primaryUrl : "/contact"}>{copy.primaryLabel} <span aria-hidden="true">→</span></a>
+            <a className="global-corridors-button global-corridors-button-red" href={copy.primaryUrl.startsWith("/") && !copy.primaryUrl.startsWith("//") ? copy.primaryUrl : "/contact"} onClick={(event) => {
+              if (copy.primaryUrl !== "/contact") return;
+              const counsellingTrigger = document.querySelector<HTMLButtonElement>(".counselling-trigger");
+              if (!counsellingTrigger) return;
+              event.preventDefault();
+              counsellingTrigger.click();
+            }}>{copy.primaryLabel} <span aria-hidden="true">→</span></a>
             <a className="global-corridors-button global-corridors-button-outline" href={site.whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={15} /> {copy.secondaryLabel}</a>
           </div>
           <div className="global-corridors-contact">
