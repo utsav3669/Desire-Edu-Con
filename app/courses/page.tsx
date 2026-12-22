@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Breadcrumb from "@/components/Breadcrumb";
 import { CourseFinder } from "@/components/CourseFinder";
 import CTASection from "@/components/CTASection";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import JsonLd from "@/components/JsonLd";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { countries, site } from "@/lib/content";
@@ -41,8 +42,10 @@ export default async function CoursesPage() {
   });
   return <>
     <JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Courses", item: `${site.domain}/courses` }])} />
+    <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={pageRecord?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Courses" }]} /><span className="eyebrow"><i />{String(sections.hero.eyebrow)}</span><h1>{String(sections.hero.heading)}</h1><p>{String(sections.hero.description)}</p></div><div className="page-hero-aside"><p>{String(sections.hero.aside)}</p><Link className="text-link" href={typeof sections.hero.asideLinkUrl === "string" && sections.hero.asideLinkUrl.startsWith("/") ? sections.hero.asideLinkUrl : "/universities"}>{String(sections.hero.asideLinkLabel)} <ArrowRight size={15} /></Link></div></div></section>}
     {sections.finder.visible !== false && <section className="section shell"><CourseFinder records={records} destinations={destinations} copy={sections.finder} /></section>}
     {sections.callToAction.visible !== false && <CTASection title={String(sections.callToAction.title)} copy={String(sections.callToAction.copy)} button={String(sections.callToAction.button)} href={String(sections.callToAction.href)} />}
+    </CmsPageSectionFlow>
   </>;
 }

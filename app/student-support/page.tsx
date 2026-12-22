@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck, CheckCircle2, ClipboardList, MessageCircle } from "lucide-react";
 import Breadcrumb from "@/components/Breadcrumb";
 import CTASection from "@/components/CTASection";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import JsonLd from "@/components/JsonLd";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { site } from "@/lib/content";
@@ -27,9 +28,11 @@ export default async function StudentSupportPage() {
   const supportLinks = Array.isArray(sections.urgentHelp.links) ? sections.urgentHelp.links.flatMap((item) => item && typeof item === "object" && typeof item.label === "string" && typeof item.href === "string" && item.href.startsWith("/") ? [item as { label: string; href: string }] : []) : [];
   return <>
     <JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Student support", item: `${site.domain}/student-support` }])} />
+    <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={pageRecord?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Student support" }]} /><span className="eyebrow"><i />{content.heroEyebrow}</span><h1>{content.heroTitle}</h1><p>{content.heroIntro}</p></div><div className="page-hero-aside"><p>{content.heroAside}</p></div></div></section>}
     {sections.milestones.visible !== false && <section className="section shell"><div className="support-timeline">{resolvedMilestones.map(({ icon: Icon, title, timing, description }, index) => <article className="support-milestone" key={title}><span className="support-milestone-number">0{index + 1}</span><span className="support-milestone-icon"><Icon size={20} /></span><div><span className="eyebrow"><i />{timing}</span><h2>{title}</h2><p>{description}</p></div></article>)}</div></section>}
     {sections.urgentHelp.visible !== false && <section className="section section-paper"><div className="shell parent-info-grid"><div><span className="eyebrow"><i />{String(sections.urgentHelp.eyebrow)}</span><h2>{content.supportHeading}</h2><p>{content.supportCopy}</p></div><div className="parent-info-list">{supportLinks.map((item) => <Link href={item.href} key={item.href}>{item.label} <ArrowRight size={15} /></Link>)}</div></div></section>}
     {sections.callToAction.visible !== false && <CTASection title={content.callToActionTitle} copy={content.callToActionCopy} button={String(sections.callToAction.button)} href={String(sections.callToAction.href)} />}
+    </CmsPageSectionFlow>
   </>;
 }

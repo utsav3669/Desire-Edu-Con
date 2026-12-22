@@ -2,6 +2,7 @@ import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
 import UniversityDirectory from "@/components/UniversityDirectory";
 import CTASection from "@/components/CTASection";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import JsonLd from "@/components/JsonLd";
 import { featuredUniversities, institutions, site } from "@/lib/content";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
@@ -42,6 +43,7 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
   const itemList = { "@context": "https://schema.org", "@type": "ItemList", name: "Institutions mentioned by Desire Educational Consultancy", numberOfItems: directoryItems.length, itemListElement: directoryItems.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.name, url: item.url })) };
   return <>
     <JsonLd data={itemList} /><JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Universities", item: `${site.domain}/universities` }])} />
+    <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={pageRecord?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Universities" }]} /><span className="eyebrow"><i />{value(sections.hero, "eyebrow", "Institution directory")}</span><h1>{value(sections.hero, "heading", "Discover academic possibilities.")}</h1><p>{value(sections.hero, "description")}</p></div><div className="page-hero-aside"><p>{value(sections.hero, "aside")}</p></div></div></section>}
     {sections.featured.visible !== false && <section className="section shell"><div className="section-heading"><div><span className="eyebrow"><i />{value(featuredSection, "eyebrow", "Official university sources")}</span><h2>{value(featuredSection, "heading", "Six places to begin your research.")}</h2><p>{value(featuredSection, "description")}</p></div></div><div className="directory-grid">{featuredCards.map((university, index) => {
       const name = value(university, "name", `Institution ${index + 1}`);
@@ -51,5 +53,6 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
     })}</div><p className="review-note">{value(featuredSection, "sourceNote")}</p></section>}
     {sections.directory.visible !== false && <section className="section section-paper"><div className="shell"><UniversityDirectory items={directoryItems} initialCountry={searchParams.country} initialQuery={searchParams.q} copy={sections.directory} /><p className="directory-note">{value(sections.directory, "sourceNote")}</p></div></section>}
     {sections.callToAction.visible !== false && <CTASection title={value(sections.callToAction, "title")} copy={value(sections.callToAction, "copy")} button={value(sections.callToAction, "button")} href={value(sections.callToAction, "href", "/contact")} />}
+    </CmsPageSectionFlow>
   </>;
 }

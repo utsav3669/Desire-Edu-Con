@@ -1,5 +1,6 @@
 import Breadcrumb from "@/components/Breadcrumb";
 import StoredAppointmentPlanner from "@/components/StoredAppointmentPlanner";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import JsonLd from "@/components/JsonLd";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { site } from "@/lib/content";
@@ -15,7 +16,9 @@ export default async function AppointmentPage() {
   const sections = mergeRoutePageSections("appointments", record?.data?.sections);
   return <>
     <JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "Appointments", item: `${site.domain}/appointments` }])} />
+    <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={record?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Appointments" }]} /><span className="eyebrow"><i />{content.heroEyebrow}</span><h1>{content.heroTitle}</h1><p>{content.heroIntro}</p></div><div className="page-hero-aside"><p>{content.heroAside}</p></div></div></section>}
     {sections.appointmentPlanner.visible !== false && <section className="section shell"><StoredAppointmentPlanner /></section>}
+    </CmsPageSectionFlow>
   </>;
 }

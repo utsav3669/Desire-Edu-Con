@@ -284,14 +284,13 @@ const mainNavigation = [
     ...guides.financeSections.map((guide) => ({ label: guide.title, href: `/plan-your-finances/${guide.slug}` })),
   ] },
   { label: "Courses", href: "/courses", children: [{ label: "Course finder", href: "/courses" }, { label: "University directory", href: "/universities" }] },
-  { label: "Student support", href: "/student-support", children: [{ label: "After-arrival support", href: "/student-support" }, { label: "Prepare for departure", href: "/prepare" }, { label: "Arrival guides", href: "/arrival" }, { label: "Counselling appointments", href: "/appointments" }] },
+  { label: "Student Support", href: "/student-support", children: [{ label: "After-arrival support", href: "/student-support" }, { label: "Prepare for departure", href: "/prepare" }, { label: "Arrival guides", href: "/arrival" }, { label: "Our services", href: "/services" }] },
   { label: "Parents", href: "/parents" },
-  { label: "About", href: "/about", children: [{ label: "Who We Are", href: "/about#who-we-are" }, { label: "Our Team", href: "/about#our-team" }, { label: "Team and office", href: "/about/team-office" }, { label: "Services", href: "/services" }, { label: "Student stories", href: "/success-stories" }] },
-  { label: "Resources", href: "/blog", children: [{ label: "Scholarships", href: "/scholarships" }, { label: "FAQs", href: "/faqs" }, { label: "Journal", href: "/blog" }, { label: "Interview preparation", href: "/interview-preparation" }, { label: "Image credits", href: "/image-credits" }] },
-  { label: "Contact", href: "/contact" },
-  { label: "Free consultation", href: "/contact", cta: true },
+  { label: "About", href: "/about", children: [{ label: "Who We Are", href: "/about#who-we-are" }, { label: "Our Team", href: "/about#our-team" }, { label: "Team and office", href: "/about/team-office" }] },
+  { label: "Resources", href: "/blog", children: [{ label: "Scholarships", href: "/scholarships" }, { label: "FAQs", href: "/faqs" }, { label: "Journal", href: "/blog" }, { label: "Student stories", href: "/success-stories" }, { label: "Interview preparation", href: "/interview-preparation" }, { label: "Image credits", href: "/image-credits" }] },
+  { label: "Contact", href: "/contact", cta: true, children: [{ label: "Book a counselling appointment", href: "/appointments" }, { label: "Office locations", href: "/about/team-office" }] },
 ];
-await saveRecord("navigation", { title: "Main navigation", slug: "main", data: { items: mainNavigation }, position: 0 });
+await saveRecord("navigation", { title: "Main navigation", slug: "main", data: { navigationVersion: 2, items: mainNavigation }, position: 0 });
 await saveRecord("navigation", { title: "Footer navigation", slug: "footer", data: { groups: [
   { label: "Explore", items: [
     { label: "About us", href: "/about" }, { label: "Team and office", href: "/about/team-office" }, { label: "Our services", href: "/services" },

@@ -26,12 +26,12 @@ type OfficeCopy = { eyebrow?: string; heading?: string; headingLead?: string; he
 
 const map = generatedMap as unknown as NepalMap;
 const kathmandu = map.offices.find((office) => office.slug === "kathmandu")!;
-const confirmedOffices = map.offices.filter((office) => office.slug === "kathmandu");
+const confirmedOffices = map.offices.filter((office) => office.slug === "kathmandu" || office.slug === "itahari");
 const kathmanduDirections = "https://maps.app.goo.gl/cZUoShkdEvpEDvaw6";
 
 export default function OfficeLocations({ branches = [], content = {} }: { branches?: CmsBranch[]; content?: OfficeCopy }) {
   return (
-      <section className="office-locations-section" aria-label="Desire Kathmandu head office">
+      <section className="office-locations-section" aria-label="Desire office locations in Nepal">
       <div className="shell">
         <SectionHeading
           eyebrow={content.eyebrow ?? "Visit Desire"}
@@ -41,10 +41,10 @@ export default function OfficeLocations({ branches = [], content = {} }: { branc
 
         <div className="office-location-layout">
           <div className="office-map-panel">
-            <div className="office-map-topline"><span>DESIRE / NEPAL</span><span>HEAD OFFICE</span></div>
+            <div className="office-map-topline"><span>DESIRE / NEPAL</span><span>KATHMANDU + ITAHARI</span></div>
             <svg className="office-map-svg" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-labelledby="office-map-title office-map-description">
-              <title id="office-map-title">Desire Educational Consultancy Kathmandu head office</title>
-              <desc id="office-map-description">A geographic outline of Nepal with a marker for Desire Educational Consultancy’s confirmed Kathmandu head office.</desc>
+              <title id="office-map-title">Desire Educational Consultancy Kathmandu and Itahari offices</title>
+              <desc id="office-map-description">A geographic outline of Nepal showing the Kathmandu head office and Itahari branch office.</desc>
               <defs>
                 <linearGradient id="office-route-gradient" gradientUnits="userSpaceOnUse" x1={kathmandu.point[0]} y1={kathmandu.point[1]} x2={kathmandu.point[0]} y2={kathmandu.point[1]}>
                   <stop stopColor="#034ea1" />
@@ -54,7 +54,7 @@ export default function OfficeLocations({ branches = [], content = {} }: { branc
               <path className="office-map-grid" d={map.gridPath} />
               <path className="office-map-country" d={map.countryPath} />
               {confirmedOffices.map((office) => {
-                const description = `${office.city}, Nepal — ${office.designation}${office.precision === "municipality" ? "; city-level marker, not an exact branch pin" : ""}`;
+                const description = `${office.city}, Nepal — ${office.designation}`;
                 const titleProps: TitledSvgGroupProps = { title: description };
                 return (
                   <g {...titleProps} key={office.slug} className={`office-map-marker office-map-marker-${office.slug}`} transform={`translate(${office.point[0]} ${office.point[1]})`} role="group" aria-label={description}>
@@ -62,12 +62,11 @@ export default function OfficeLocations({ branches = [], content = {} }: { branc
                     <circle className="office-map-marker-ring" r="7" />
                     <circle className="office-map-marker-dot" r="2.6" />
                     <text className="office-map-label" x="13" y="-12">{office.city}</text>
-                    {office.precision === "municipality" && <text className="office-map-label-note" x="13" y="5">CITY-LEVEL MARKER</text>}
                   </g>
                 );
               })}
             </svg>
-            <div className="office-map-caption"><span><i className="office-legend-kathmandu" />Confirmed head office</span></div>
+            <div className="office-map-caption"><span><i className="office-legend-kathmandu" />Kathmandu head office</span><span><i className="office-legend-itahari" />Itahari branch office</span></div>
           </div>
 
           <div className="office-cards">

@@ -1,6 +1,7 @@
 import Breadcrumb from "@/components/Breadcrumb";
 import OfficeLocations from "@/components/OfficeLocations";
 import CTASection from "@/components/CTASection";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import JsonLd from "@/components/JsonLd";
 import { pageMetadata, breadcrumbSchema } from "@/lib/metadata";
 import { site } from "@/lib/content";
@@ -49,6 +50,7 @@ export default async function TeamOfficePage() {
   }) : teamMembers;
   return <>
     <JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "About us", item: `${site.domain}/about` }, { name: "Team and office", item: `${site.domain}/about/team-office` }])} />
+    <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={pageRecord?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "About us", href: "/about" }, { label: "Team and office" }]} /><span className="eyebrow"><i />{String(sections.hero.eyebrow)}</span><h1>{String(sections.hero.heading)}</h1><p>{String(sections.hero.description)}</p></div><div className="page-hero-aside"><p>{String(sections.hero.aside)}</p></div></div></section>}
     {sections.teamDirectory.visible !== false && <section className="section shell team-directory-section" aria-labelledby="team-directory-heading">
       <div className="team-directory-heading"><span className="eyebrow"><i />{String(sections.teamDirectory.eyebrow)}</span><h2 id="team-directory-heading">{String(sections.teamDirectory.heading)}</h2></div>
@@ -70,5 +72,6 @@ export default async function TeamOfficePage() {
     </section>}
     {sections.offices.visible !== false && <OfficeLocations branches={branches} content={{ heading: String(sections.offices.heading) }} />}
     {sections.callToAction.visible !== false && <CTASection title={String(sections.callToAction.title)} copy={String(sections.callToAction.copy)} button={String(sections.callToAction.button)} href={String(sections.callToAction.href)} />}
+    </CmsPageSectionFlow>
   </>;
 }

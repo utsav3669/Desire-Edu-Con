@@ -1,5 +1,6 @@
 import Breadcrumb from "@/components/Breadcrumb";
 import FAQList from "@/components/FAQList";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import CTASection from "@/components/CTASection";
 import JsonLd from "@/components/JsonLd";
 import { destinationFAQs, site } from "@/lib/content";
@@ -30,8 +31,10 @@ export default async function FAQsPage() {
   }).filter(([, answer]) => answer.trim()) as [string, string][];
   return <>
     <JsonLd data={breadcrumbSchema([{ name: "Home", item: site.domain }, { name: "FAQs", item: `${site.domain}/faqs` }])} />
+    <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={pageRecord?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "FAQs" }]} /><span className="eyebrow"><i />{String(sections.hero.eyebrow)}</span><h1>{String(sections.hero.heading)}</h1><p>{String(sections.hero.description)}</p></div><div className="page-hero-aside"><p>{String(sections.hero.aside)}</p></div></div></section>}
     {sections.list.visible !== false && <FAQList items={faqs} title={String(sections.list.title)} eyebrow={String(sections.list.eyebrow)} description={String(sections.list.description)} />}
     {sections.callToAction.visible !== false && <CTASection title={String(sections.callToAction.title)} copy={String(sections.callToAction.copy)} button={String(sections.callToAction.button)} href={String(sections.callToAction.href)} />}
+    </CmsPageSectionFlow>
   </>;
 }

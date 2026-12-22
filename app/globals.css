@@ -867,16 +867,14 @@ p { color: var(--text-secondary); }
 .office-map-marker-glow { fill: var(--brand-primary); opacity: .16; transform-box: fill-box; transform-origin: center; animation: office-marker-pulse 3.8s ease-out infinite; }
 .office-map-marker-ring { fill: #153252; stroke: #9ab6da; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .office-map-marker-dot { fill: #eff5fc; }
-.office-map-marker-kathmandu .office-map-marker-glow { fill: var(--brand-secondary); }
-.office-map-marker-kathmandu .office-map-marker-ring { fill: var(--brand-secondary); stroke: rgba(255,255,255,.92); }
-.office-map-marker-itahari .office-map-marker-ring { stroke-dasharray: 2 2; }
-.office-map-label, .office-map-label-note { fill: #f2f6fc; font-family: var(--body); font-weight: 700; paint-order: stroke; stroke: rgba(5,14,27,.94); stroke-linejoin: round; }
+.office-map-marker-kathmandu .office-map-marker-glow, .office-map-marker-itahari .office-map-marker-glow { fill: var(--brand-secondary); }
+.office-map-marker-kathmandu .office-map-marker-ring, .office-map-marker-itahari .office-map-marker-ring { fill: var(--brand-secondary); stroke: rgba(255,255,255,.92); }
+.office-map-label { fill: #f2f6fc; font-family: var(--body); font-weight: 700; paint-order: stroke; stroke: rgba(5,14,27,.94); stroke-linejoin: round; }
 .office-map-label { stroke-width: 4px; font-size: 18px; }
-.office-map-label-note { fill: #aebfd5; stroke-width: 3px; font-size: 9px; font-weight: 650; letter-spacing: .12em; }
 .office-map-caption { display: flex; flex-wrap: wrap; gap: 20px; padding-top: 12px; border-top: 1px solid rgba(174,198,230,.15); color: rgba(223,235,250,.78); font-size: 10px; }
 .office-map-caption span { display: inline-flex; align-items: center; gap: 8px; }
 .office-map-caption i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-secondary); box-shadow: 0 0 9px rgba(237,31,41,.34); }
-.office-map-caption .office-legend-itahari { background: #80a3d0; box-shadow: 0 0 9px rgba(128,163,208,.3); }
+.office-map-caption .office-legend-itahari { background: var(--brand-secondary); box-shadow: 0 0 9px rgba(237,31,41,.34); }
 .office-cards { display: grid; gap: 14px; }
 .office-info-card { position: relative; overflow: hidden; padding: 22px 23px 20px; border: 1px solid rgba(var(--brand-primary-rgb),.12); background: rgba(255,255,255,.82); box-shadow: 0 12px 36px rgba(13,47,85,.055); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
 .office-info-card:hover { transform: translateY(-3px); border-color: rgba(var(--brand-primary-rgb),.28); box-shadow: 0 18px 42px rgba(13,47,85,.1); }
@@ -1376,3 +1374,8 @@ p { color: var(--text-secondary); }
   .home-featured-university-grid, .home-latest-insights { grid-template-columns: 1fr; }
   .home-featured-university { min-height: 160px; padding: 22px; }
 }
+.home-section-flow { display: flex; flex-direction: column; }
+.home-section-flow > section, .home-section-flow > .home-section-order { width: 100%; flex: 0 0 auto; }
+.home-section-order > * { width: 100%; }
+.cms-page-order-flow { display: flex; flex-direction: column; }
+.cms-page-order-flow > section, .cms-page-order-flow > div { width: 100%; flex: 0 0 auto; }

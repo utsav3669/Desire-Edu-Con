@@ -55,7 +55,7 @@ export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?:
           {mainNavigation ? mainNavigation.map((item) => {
             const active = isActive(item.href);
             if (item.children?.length) return <div className="nav-dropdown" key={item.href + item.label}>
-              <Link href={item.href} className={active ? "is-active" : undefined} aria-current={pathname === item.href ? "page" : undefined} onClick={close}>{item.label}</Link>
+              <Link href={item.href} className={`${active ? "is-active " : ""}${item.cta ? "nav-cta" : ""}`} aria-current={pathname === item.href ? "page" : undefined} onClick={close}>{item.label}{item.cta && <> <ArrowUpRight size={15} /></>}</Link>
               <div className={`dropdown-panel ${item.panelClass ?? "small-dropdown"}`}>
                 {item.children.map((child, index) => child.sectionLabel
                   ? <span className="dropdown-label" key={`section-${index}`}>{child.label}</span>
@@ -87,8 +87,8 @@ export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?:
             <div className="dropdown-panel small-dropdown"><Link href="/courses" onClick={close}>Course finder</Link><Link href="/universities" onClick={close}>University directory</Link></div>
           </div>
           <div className="nav-dropdown">
-            <Link href="/student-support" className={isActive("/student-support") || isActive("/prepare") || isActive("/arrival") ? "is-active" : undefined} onClick={close}>Student support</Link>
-            <div className="dropdown-panel small-dropdown"><Link href="/student-support" onClick={close}>After-arrival support</Link><Link href="/prepare" onClick={close}>Prepare for departure</Link><Link href="/arrival" onClick={close}>Arrival guides</Link><Link href="/appointments" onClick={close}>Counselling appointments</Link></div>
+            <Link href="/student-support" className={isActive("/student-support") || isActive("/prepare") || isActive("/arrival") || isActive("/services") ? "is-active" : undefined} onClick={close}>Student Support</Link>
+            <div className="dropdown-panel small-dropdown"><Link href="/student-support" onClick={close}>After-arrival support</Link><Link href="/prepare" onClick={close}>Prepare for departure</Link><Link href="/arrival" onClick={close}>Arrival guides</Link><Link href="/services" onClick={close}>Our services</Link></div>
           </div>
           <Link href="/parents" className={isActive("/parents") ? "is-active" : undefined} aria-current={isActive("/parents") ? "page" : undefined} onClick={close}>Parents</Link>
           <div className="nav-dropdown">
@@ -97,16 +97,16 @@ export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?:
               <Link href="/about#who-we-are" onClick={close}>Who We Are</Link>
               <Link href="/about#our-team" onClick={close}>Our Team</Link>
               <Link href="/about/team-office" onClick={close}>Team and office</Link>
-              <Link href="/services" onClick={close}>Services</Link>
-              <Link href="/success-stories" onClick={close}>Student stories</Link>
             </div>
           </div>
           <div className="nav-dropdown">
             <Link href="/blog" className={isActive("/blog") || isActive("/faqs") ? "is-active" : undefined} onClick={close}>Resources</Link>
-            <div className="dropdown-panel small-dropdown"><Link href="/scholarships" onClick={close}>Scholarships</Link><Link href="/faqs" onClick={close}>FAQs</Link><Link href="/blog" onClick={close}>Journal</Link><Link href="/interview-preparation" onClick={close}>Interview preparation</Link><Link href="/image-credits" onClick={close}>Image credits</Link></div>
+            <div className="dropdown-panel small-dropdown"><Link href="/scholarships" onClick={close}>Scholarships</Link><Link href="/faqs" onClick={close}>FAQs</Link><Link href="/blog" onClick={close}>Journal</Link><Link href="/success-stories" onClick={close}>Student stories</Link><Link href="/interview-preparation" onClick={close}>Interview preparation</Link><Link href="/image-credits" onClick={close}>Image credits</Link></div>
           </div>
-          <Link href="/contact" aria-current={isActive("/contact") ? "page" : undefined} onClick={close}>Contact</Link>
-          <Link href="/contact" className="nav-cta" onClick={close}>Free consultation <ArrowUpRight size={15} /></Link>
+          <div className="nav-dropdown">
+            <Link href="/contact" className={`nav-cta${isActive("/contact") ? " is-active" : ""}`} aria-current={isActive("/contact") ? "page" : undefined} onClick={close}>Contact <ArrowUpRight size={15} /></Link>
+            <div className="dropdown-panel small-dropdown"><Link href="/appointments" onClick={close}>Book a counselling appointment</Link><Link href="/about/team-office" onClick={close}>Office locations</Link></div>
+          </div>
           </>}
         </nav>
       </div>

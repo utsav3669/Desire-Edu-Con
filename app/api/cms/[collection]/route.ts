@@ -5,6 +5,7 @@ import { tableForCollection } from "@/lib/cms/collections";
 import { cmsSql } from "@/lib/cms/db";
 import { revalidateCmsCollection } from "@/lib/cms/revalidate";
 import { CmsRequestError, readJsonObject } from "@/lib/cms/request";
+import { validateCmsRecord } from "@/lib/cms/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ function normalizeRecord(body: Record<string, unknown>) {
   const title = String(body.title ?? "").trim().slice(0, 180);
   const status = String(body.status ?? "draft");
   const position = Number.isFinite(Number(body.position)) ? Math.trunc(Number(body.position)) : 0;
-  const data = body.data && typeof body.data === "object" && !Array.isArray(body.data) ? body.data : {};
+  const data = body.data && typeof body.data === "object" && !Array.isArray(body.data) ? body.data as Record<string, unknown> : {};
   if (!title) throw new Error("A title is required.");
   if (!["draft", "published", "scheduled", "archived"].includes(status)) throw new Error("Choose a valid publishing status.");
   if (JSON.stringify(data).length > 300_000) throw new Error("This content record is too large.");
@@ -60,7 +61,7 @@ export async function POST(request: Request, { params }: { params: { collection:
   const table = tableForCollection(params.collection);
   if (!table) return error("Unknown CMS module.", 404);
   let record;
-  try { record = normalizeRecord(await readJsonObject(request)); } catch (e) { return error(e instanceof Error ? e.message : "Invalid record.", e instanceof CmsRequestError ? e.status : 400); }
+  try { record = normalizeRecord(await readJsonObject(request)); validateCmsRecord(params.collection, record.slug, record.data); } catch (e) { return error(e instanceof Error ? e.message : "Invalid record.", e instanceof CmsRequestError ? e.status : 400); }
   const id = randomUUID();
   try {
     const sql = cmsSql();

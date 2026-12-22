@@ -1,4 +1,5 @@
 import Breadcrumb from "@/components/Breadcrumb";
+import CmsPageSectionFlow from "@/components/CmsPageSectionFlow";
 import { pageMetadata } from "@/lib/metadata";
 import { getPublishedRecord, getPublishedRecords } from "@/lib/cms/public";
 import { mergeRoutePageSections } from "@/lib/cms/route-page-sections";
@@ -68,9 +69,9 @@ export default async function ImageCreditsPage() {
   const photoCredits = resolvedCredits.filter((item) => !item.isVideo);
   const videoItems = resolvedCredits.filter((item) => item.isVideo);
   const text = (section: Record<string, unknown>, key: string, fallback: string) => typeof section[key] === "string" ? section[key] as string : fallback;
-  return <>
+  return <CmsPageSectionFlow sectionKeys={Object.keys(sections).filter((key) => sections[key]?.visible !== false)} order={pageRecord?.data.sectionOrder}>
     {sections.hero.visible !== false && <section className="page-hero"><div className="shell page-hero-grid"><div className="page-hero-copy"><Breadcrumb items={[{ label: "Image credits" }]} /><span className="eyebrow"><i />{text(sections.hero, "eyebrow", "Image sources")}</span><h1>{text(sections.hero, "heading", "Good work deserves good credit.")}</h1><p>{text(sections.hero, "description", "Review the image and video sources used across the existing Desire website.")}</p></div><div className="page-hero-aside"><p>{text(sections.hero, "aside", "Files are delivered as responsive WebP derivatives.")}</p></div></div></section>}
     {sections.credits.visible !== false && <section className="section shell"><h2>{text(sections.credits, "heading", "Image sources")}</h2><p>{text(sections.credits, "description", "Photograph sources, creators and licenses.")}</p><div className="country-section-grid">{photoCredits.map((credit) => <article className="country-info-block" key={credit.file}><span className="eyebrow"><i />{credit.license}</span><h3>{credit.title}</h3><p>Creator: {credit.source ? <a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a> : credit.author}</p><p>Website files: <code>{credit.file}</code></p><p>Used for: {credit.use}</p><p>{credit.source && <a className="text-link" href={credit.source} target="_blank" rel="noreferrer">Original source</a>} · {credit.licenseUrl && <a className="text-link" href={credit.licenseUrl} target="_blank" rel="noreferrer">License details</a>}</p></article>)}</div><p className="review-note">{text(sections.credits, "reviewNote", "Image sources and license details are listed with each item.")}</p></section>}
     {sections.videos.visible !== false && <section className="section section-paper"><div className="shell"><h2>{text(sections.videos, "heading", "Video sources")}</h2><p>{text(sections.videos, "description", "Video clips and their source information.")}</p><div className="country-section-grid">{videoItems.map((clip) => <article className="country-info-block" key={clip.file}><span className="eyebrow"><i />{clip.license}</span><h3>{clip.title}</h3><p>Creator: {clip.source ? <a href={clip.source} target="_blank" rel="noreferrer">{clip.author}</a> : clip.author}</p><p>Website file: <code>{clip.file}</code></p><p>{clip.source && <a className="text-link" href={clip.source} target="_blank" rel="noreferrer">Original video</a>} | {clip.licenseUrl && <a className="text-link" href={clip.licenseUrl} target="_blank" rel="noreferrer">License details</a>}</p></article>)}</div></div></section>}
-  </>;
+  </CmsPageSectionFlow>;
 }
