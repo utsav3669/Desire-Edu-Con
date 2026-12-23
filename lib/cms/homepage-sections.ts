@@ -50,7 +50,7 @@ export const homepageSectionDefaults = {
     linkLabel: "View all services",
     linkUrl: "/services",
     design: {
-      maxWidth: 1450,
+      maxWidth: 1160,
       columns: 3,
       gap: 32,
       radius: 0,

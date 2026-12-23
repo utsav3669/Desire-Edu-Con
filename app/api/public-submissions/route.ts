@@ -47,12 +47,10 @@ export async function POST(request: Request) {
   if (kind === "enquiry") {
     if (body.formVariant === "counselling-modal") {
       const highestQualification = clean(body.highestQualification, 120);
-      const gpaPercentage = clean(body.gpaPercentage, 80);
       const destination = clean(body.destination, 100);
       const message = clean(body.message, 2000);
-      if (!highestQualification || !gpaPercentage) return invalid("Choose your highest qualification and enter your GPA or percentage.");
+      if (!highestQualification) return invalid("Choose your highest qualification.");
       data.highestQualification = highestQualification;
-      data.gpaPercentage = gpaPercentage;
       if (destination) data.destination = destination;
       if (message) data.message = message;
     } else {

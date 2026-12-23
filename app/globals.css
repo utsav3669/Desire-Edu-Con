@@ -1401,17 +1401,8 @@ p { color: var(--text-secondary); }
 .cms-page-order-flow { display: flex; flex-direction: column; }
 .cms-page-order-flow > section, .cms-page-order-flow > div { width: 100%; flex: 0 0 auto; }
 
-/* Keep the homepage services cards inside a centered, editable content width. */
+/* Keep homepage section content aligned to the shared site shell. */
 html:has(.home-services-section) { overflow-x: clip; }
-.home-section-flow > section.home-services-section { width: min(calc(100% - 96px), var(--home-services-max-width, 1450px)); min-width: 0; margin-inline: auto; }
+.home-services-section { min-width: 0; }
 .home-services-section .home-service-grid { width: 100%; min-width: 0; }
 .home-services-section .home-service-grid > .reveal-motion { min-width: 0; }
-@media (max-width: 1160px) {
-  .home-section-flow > section.home-services-section { width: min(calc(100% - 72px), var(--home-services-max-width, 1450px)); }
-}
-@media (max-width: 760px) {
-  .home-section-flow > section.home-services-section { width: min(calc(100% - 48px), var(--home-services-max-width, 1450px)); }
-}
-@media (max-width: 420px) {
-  .home-section-flow > section.home-services-section { width: min(calc(100% - 40px), var(--home-services-max-width, 1450px)); }
-}

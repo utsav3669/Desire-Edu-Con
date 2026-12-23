@@ -64,7 +64,6 @@ export default function CounsellingModal() {
     const mobile = String(fields.get("mobile") || "").trim();
     const email = String(fields.get("email") || "").trim();
     const qualification = String(fields.get("highestQualification") || "").trim();
-    const gpa = String(fields.get("gpaPercentage") || "").trim();
     const destination = String(fields.get("destination") || "").trim();
     const message = String(fields.get("message") || "").trim();
     const consent = fields.get("consent") === "on";
@@ -73,7 +72,6 @@ export default function CounsellingModal() {
       `Phone number: ${mobile}`,
       `Email: ${email}`,
       `Highest qualification: ${qualification}`,
-      `GPA / percentage: ${gpa}`,
       `Interested country: ${destination || "Not selected"}`,
       `Message: ${message || "-"}`,
     ].join("\n");
@@ -92,7 +90,6 @@ export default function CounsellingModal() {
           mobile,
           email,
           highestQualification: qualification,
-          gpaPercentage: gpa,
           destination,
           message,
           consent,
@@ -174,9 +171,6 @@ export default function CounsellingModal() {
                     <option>Master&apos;s degree</option>
                     <option>Other</option>
                   </select>
-                </label>
-                <label>GPA / percentage <span aria-hidden="true">*</span>
-                  <input name="gpaPercentage" required maxLength={80} placeholder="e.g. 3.2 GPA or 72%" />
                 </label>
                 <label>Interested country <span className="counselling-optional">Optional</span>
                   <select name="destination" defaultValue="">

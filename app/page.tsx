@@ -92,7 +92,6 @@ export default async function HomePage() {
   const serviceDesignNumber = (key: string, choices: number[], fallback: number) => choices.includes(Number(storedServicesDesign[key])) ? Number(storedServicesDesign[key]) : fallback;
   const serviceTitleSize = storedServicesDesign.titleSize === "responsive" || [18, 20, 22, 24].includes(Number(storedServicesDesign.titleSize)) ? storedServicesDesign.titleSize : "responsive";
   const homeServicesStyle = {
-    "--home-services-max-width": `${serviceDesignNumber("maxWidth", [1160, 1280, 1450, 1600], 1450)}px`,
     "--home-services-columns": serviceDesignNumber("columns", [2, 3, 4], 3),
     "--home-services-gap": `${serviceDesignNumber("gap", [16, 22, 26, 32, 40], 32)}px`,
     "--home-service-radius": `${serviceDesignNumber("radius", [0, 8, 14, 20], 0)}px`,
@@ -144,11 +143,11 @@ export default async function HomePage() {
       </Reveal>
     </div></section>}
 
-    {shown(servicesSection) && <section className={`section shell home-services-section${storedServicesDesign.surface === "soft" ? " is-soft" : ""}`} style={{ ...homeServicesStyle, order: sectionPosition("services") }}>
+    {shown(servicesSection) && <section className="section" style={{ order: sectionPosition("services") }}><div className={`shell home-services-section${storedServicesDesign.surface === "soft" ? " is-soft" : ""}`} style={homeServicesStyle}>
       <SectionHeading eyebrow={contentText(servicesSection, "eyebrow", "Services")} title={richHeading(contentText(servicesSection, "heading", ""), "study plan.")} copy={contentText(servicesSection, "description", "")} action={<Link href={contentLink(servicesSection, "linkUrl", "/services")} className="text-link">{contentText(servicesSection, "linkLabel", "")} <ArrowRight size={16} /></Link>} />
       <div className="home-service-grid">{homepageServices.map((service, i) => <Reveal key={service.slug} delay={i * .035}><Link className="home-service-card" href={`/services/${service.slug}`}><div className="home-service-image"><Picture photo={service.image} alt={service.imageAlt} width={650} /><span className="home-service-number">{String(i + 1).padStart(2, "0")}</span><span className="home-service-arrow"><ArrowUpRight size={17} /></span></div><div className="home-service-copy"><span className="service-eyebrow">{service.eyebrow}</span><h3>{service.name}</h3><p>{service.intro.split(". ")[0]}.</p></div></Link></Reveal>)}</div>
       {shown(processSection) && <div className="home-process-inline"><div className="home-process-inline-heading"><div><span className="eyebrow"><i />{contentText(processSection, "eyebrow", "How we work")}</span><h3>{contentText(processSection, "heading", "A clear process")}</h3></div><Link href={contentLink(processSection, "linkUrl", "/services")} className="text-link">{contentText(processSection, "linkLabel", "How we can help")} <ArrowRight size={16} /></Link></div><div className="process-grid">{strings(processSection.steps, []).map((step, index) => <div className="process-step" key={`${step}-${index}`}><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></div>)}</div></div>}
-    </section>}
+    </div></section>}
 
     {shown(destinationSection) && <section className="section section-paper" style={{ order: sectionPosition("destinations") }}><div className="shell">
       <SectionHeading eyebrow={contentText(destinationSection, "eyebrow", "")} title={contentText(destinationSection, "heading", "")} copy={contentText(destinationSection, "description", "")} action={<Link href={contentLink(destinationSection, "linkUrl", "/study-abroad")} className="text-link">{contentText(destinationSection, "linkLabel", "")} <ArrowRight size={16} /></Link>} />
