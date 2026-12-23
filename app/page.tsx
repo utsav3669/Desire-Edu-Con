@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import Picture from "@/components/Picture";
@@ -10,7 +11,7 @@ import GlobalDestinations from "@/components/GlobalDestinations";
 import JsonLd from "@/components/JsonLd";
 import { countries, services, site } from "@/lib/content";
 import { getPublishedRecord, getPublishedRecords, getPublicSiteSettings } from "@/lib/cms/public";
-import { homepageSectionDefaults, mergeHomepageSections } from "@/lib/cms/homepage-sections";
+import { homepageDisplayOrder, homepageSectionDefaults, mergeHomepageSections } from "@/lib/cms/homepage-sections";
 import { slugify } from "@/lib/slugs";
 
 function text(value: unknown, fallback: string) { return typeof value === "string" && value.trim() ? value.trim() : fallback; }
@@ -46,7 +47,7 @@ export default async function HomePage() {
     const image = imageValue && ((imageValue.startsWith("/") && !imageValue.startsWith("//")) || imageValue.startsWith("https://")) ? imageValue : "/images/hero/india-university-campus-poster-960.webp";
     return { slug: record.slug ?? "", name: record.title, short: String(data.short ?? fallback?.short ?? record.title), image, imageAlt: String(data.imageAlt ?? fallback?.imageAlt ?? `Study options in ${record.title}`) };
   }).filter((item) => item.slug);
-  const featuredUniversityRecords = (cmsUniversities ?? []).filter((record) => record.data?.featured === true);
+  const featuredUniversityRecords = (cmsUniversities ?? []).filter((record) => record.data?.featured === true).slice(0, 6);
   const latestPosts = (cmsPosts ?? []).flatMap((record) => {
     const data = record.data ?? {};
     const date = typeof data.date === "string" ? data.date : "";
@@ -87,6 +88,18 @@ export default async function HomePage() {
   const destinationSummaries = section("destinations").summaries as Record<string, string>;
   const intro = section("introduction");
   const servicesSection = section("services");
+  const storedServicesDesign = servicesSection.design && typeof servicesSection.design === "object" && !Array.isArray(servicesSection.design) ? servicesSection.design as Record<string, unknown> : {};
+  const serviceDesignNumber = (key: string, choices: number[], fallback: number) => choices.includes(Number(storedServicesDesign[key])) ? Number(storedServicesDesign[key]) : fallback;
+  const serviceTitleSize = storedServicesDesign.titleSize === "responsive" || [18, 20, 22, 24].includes(Number(storedServicesDesign.titleSize)) ? storedServicesDesign.titleSize : "responsive";
+  const homeServicesStyle = {
+    "--home-services-max-width": `${serviceDesignNumber("maxWidth", [1160, 1280, 1450, 1600], 1450)}px`,
+    "--home-services-columns": serviceDesignNumber("columns", [2, 3, 4], 3),
+    "--home-services-gap": `${serviceDesignNumber("gap", [16, 22, 26, 32, 40], 32)}px`,
+    "--home-service-radius": `${serviceDesignNumber("radius", [0, 8, 14, 20], 0)}px`,
+    "--home-service-image-aspect": serviceDesignNumber("imageAspect", [1.4, 1.62, 1.7, 1.8], 1.7),
+    "--home-service-title-size": serviceTitleSize === "responsive" ? "clamp(20px,1.6vw,24px)" : `${serviceTitleSize}px`,
+    "--home-service-body-size": `${serviceDesignNumber("bodySize", [12, 13, 14, 15, 16], 15)}px`,
+  } as CSSProperties;
   const destinationSection = section("destinations");
   const universitySection = section("universities");
   const rawUniversityHeading = contentText(universitySection, "heading", "Featured universities");
@@ -100,7 +113,7 @@ export default async function HomePage() {
   const journalSection = section("journal");
   const officeSection = section("offices");
   const globalMapSection = section("globalDestinations");
-  const defaultHomepageOrder = ["hero", "introduction", "services", "destinations", "universities", "testimonials", "journal", "offices", "globalDestinations"];
+  const defaultHomepageOrder = homepageDisplayOrder;
   const storedHomepageOrder = Array.isArray(homepage?.data.sectionOrder) ? homepage.data.sectionOrder.filter((key): key is string => typeof key === "string" && defaultHomepageOrder.includes(key)) : [];
   const homepageOrder = [...storedHomepageOrder, ...defaultHomepageOrder].filter((key, index, list) => list.indexOf(key) === index);
   const sectionPosition = (key: string) => homepageOrder.indexOf(key);
@@ -131,7 +144,7 @@ export default async function HomePage() {
       </Reveal>
     </div></section>}
 
-    {shown(servicesSection) && <section className="section shell" style={{ order: sectionPosition("services") }}>
+    {shown(servicesSection) && <section className={`section shell home-services-section${storedServicesDesign.surface === "soft" ? " is-soft" : ""}`} style={{ ...homeServicesStyle, order: sectionPosition("services") }}>
       <SectionHeading eyebrow={contentText(servicesSection, "eyebrow", "Services")} title={richHeading(contentText(servicesSection, "heading", ""), "study plan.")} copy={contentText(servicesSection, "description", "")} action={<Link href={contentLink(servicesSection, "linkUrl", "/services")} className="text-link">{contentText(servicesSection, "linkLabel", "")} <ArrowRight size={16} /></Link>} />
       <div className="home-service-grid">{homepageServices.map((service, i) => <Reveal key={service.slug} delay={i * .035}><Link className="home-service-card" href={`/services/${service.slug}`}><div className="home-service-image"><Picture photo={service.image} alt={service.imageAlt} width={650} /><span className="home-service-number">{String(i + 1).padStart(2, "0")}</span><span className="home-service-arrow"><ArrowUpRight size={17} /></span></div><div className="home-service-copy"><span className="service-eyebrow">{service.eyebrow}</span><h3>{service.name}</h3><p>{service.intro.split(". ")[0]}.</p></div></Link></Reveal>)}</div>
       {shown(processSection) && <div className="home-process-inline"><div className="home-process-inline-heading"><div><span className="eyebrow"><i />{contentText(processSection, "eyebrow", "How we work")}</span><h3>{contentText(processSection, "heading", "A clear process")}</h3></div><Link href={contentLink(processSection, "linkUrl", "/services")} className="text-link">{contentText(processSection, "linkLabel", "How we can help")} <ArrowRight size={16} /></Link></div><div className="process-grid">{strings(processSection.steps, []).map((step, index) => <div className="process-step" key={`${step}-${index}`}><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></div>)}</div></div>}
@@ -143,14 +156,14 @@ export default async function HomePage() {
       <div className="other-destinations"><span>{contentText(destinationSection, "otherLabel", "")}</span><div>{otherCountries.map((country) => <Link href={`/study-abroad/${country.slug}`} key={country.slug}>{country.name}<ArrowUpRight size={13} /></Link>)}</div></div><p className="home-destination-note">{contentText(destinationSection, "note", "")}</p>
     </div></section>}
 
-    {shown(universitySection) && <section className="section shell" style={{ order: sectionPosition("universities") }}><SectionHeading eyebrow={universityEyebrow} title={universityHeading} copy={contentText(universitySection, "description", "Explore published universities from the Desire directory.")} action={<Link href={contentLink(universitySection, "linkUrl", "/universities")} className="text-link">{contentText(universitySection, "linkLabel", "Browse directory")} <ArrowRight size={16} /></Link>} />
-      {featuredUniversityRecords.length > 0 && <div className="home-featured-university-grid">{featuredUniversityRecords.slice(0, 6).map((record, index) => {
+    {shown(universitySection) && <section className="section" style={{ order: sectionPosition("universities") }}><div className="shell"><SectionHeading eyebrow={universityEyebrow} title={universityHeading} copy={contentText(universitySection, "description", "Explore published universities from the Desire directory.")} action={<Link href={contentLink(universitySection, "linkUrl", "/universities")} className="text-link">{contentText(universitySection, "linkLabel", "Browse directory")} <ArrowRight size={16} /></Link>} />
+      {featuredUniversityRecords.length > 0 && <div className="home-featured-university-grid" data-count={featuredUniversityRecords.length}>{featuredUniversityRecords.map((record, index) => {
         const data = record.data ?? {};
         const country = String(data.countryName ?? data.country ?? "");
         const recordSlug = record.slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(record.slug) ? record.slug : slugify(record.title);
         return <Reveal key={record.id} delay={index * .035}><Link className="home-featured-university" href={`/universities/${recordSlug}`}><span className="eyebrow"><i />{country || "University"}</span><h3>{record.title}</h3><span className="home-featured-university-link">View institution <ArrowUpRight size={16} /></span></Link></Reveal>;
       })}</div>}
-    </section>}
+    </div></section>}
 
     {shown(testimonialSection) && <section className="section story-section" style={{ order: sectionPosition("testimonials") }}><div className="shell story-layout"><div className="story-heading"><span className="eyebrow"><i />{contentText(testimonialSection, "eyebrow", "")}</span><h2>{contentText(testimonialSection, "heading", "")}</h2><p>{contentText(testimonialSection, "description", "")}</p><Link href={contentLink(testimonialSection, "linkUrl", "/about#student-stories")} className="text-link">{contentText(testimonialSection, "linkLabel", "")} <ArrowRight size={16} /></Link></div><Testimonials items={testimonialItems} /></div></section>}
 

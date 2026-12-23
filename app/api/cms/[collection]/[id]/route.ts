@@ -52,7 +52,7 @@ export async function PATCH(request: Request, { params }: { params: { collection
   try {
     const [updated] = await sql.query(
       `WITH old AS MATERIALIZED (
-         SELECT id, title, slug, status, position, scheduled_at, data FROM ${table} WHERE id = $1 FOR UPDATE
+         SELECT id, title, slug, status, position, scheduled_at, data FROM ${table} WHERE id = $1
        ), updated AS (
          UPDATE ${table} SET title = $2, slug = $3, status = $4, position = $5, scheduled_at = $6,
            data = $7::jsonb, updated_by = $8, updated_at = NOW()

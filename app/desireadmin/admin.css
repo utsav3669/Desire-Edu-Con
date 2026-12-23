@@ -509,6 +509,14 @@ body:has(.desire-admin-shell), body:has(.desire-admin-login) { background: var(-
 .admin-settings-note strong { color: #526178; font-size: 10px; }
 .admin-settings-note p { margin: 5px 0 0; color: #8792a2; font-size: 10px; line-height: 1.55; }
 .admin-settings-note em { display: inline-flex; margin-left: 4px; font-style: normal; }
+.admin-home-services-design { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f4; }
+.admin-home-style-heading { margin-bottom: 2px; }
+.admin-home-style-heading strong, .admin-home-style-heading small { display: block; }
+.admin-home-style-heading strong { color: #35445a; font-size: 11px; }
+.admin-home-style-heading small { margin-top: 4px; color: #8b96a5; font-size: 9px; line-height: 1.45; }
+.admin-home-services-design > label { display: grid; gap: 5px; color: #647287; font-size: 10px; font-weight: 650; }
+.admin-home-services-design select { width: 100%; min-height: 35px; padding: 0 9px; border: 1px solid #dfe5ed; border-radius: 7px; color: #35445a; background: #fff; font: inherit; font-size: 11px; }
+.admin-home-services-design select:focus-visible { border-color: #1762a6; outline: 3px solid #1762a622; outline-offset: 1px; }
 @media (max-width: 780px) {
   .admin-full-section-toolbar { align-items: flex-start; flex-direction: column; }
   .admin-full-section-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }

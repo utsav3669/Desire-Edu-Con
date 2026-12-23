@@ -1,4 +1,16 @@
-/** Initial editable copy for each existing homepage section. The JSX keeps its existing layout and styles. */
+/** Initial editable copy and safe display settings for the existing homepage sections. */
+export const homepageDisplayOrder: string[] = [
+  "hero",
+  "introduction",
+  "services",
+  "destinations",
+  "universities",
+  "testimonials",
+  "journal",
+  "offices",
+  "globalDestinations",
+];
+
 export const homepageSectionDefaults = {
   hero: {
     visible: true,
@@ -37,6 +49,16 @@ export const homepageSectionDefaults = {
     description: "From the first shortlist to your application checklist, find the support that fits your next decision.",
     linkLabel: "View all services",
     linkUrl: "/services",
+    design: {
+      maxWidth: 1450,
+      columns: 3,
+      gap: 32,
+      radius: 0,
+      surface: "white",
+      imageAspect: 1.7,
+      titleSize: "responsive",
+      bodySize: 15,
+    },
   },
   destinations: {
     visible: true,

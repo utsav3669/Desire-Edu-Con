@@ -5,7 +5,7 @@ import { cmsSql } from "@/lib/cms/db";
 
 export type PublicSiteSettings = typeof site & { logo?: string; favicon?: string; copyright?: string; seoTitle?: string; seoDescription?: string };
 
-const publicCollections = new Set(["homepage", "pages", "services", "blogPosts", "blogCategories", "destinations", "contact", "siteSettings", "faqs", "testimonials", "universities", "courses", "scholarships", "team", "branches", "financialGuides", "studentSupport", "parentGuides", "interviewQuestions", "imageCredits", "navigation", "privacyPolicy", "seoSettings"]);
+const publicCollections = new Set(["homepage", "pages", "services", "about", "blogPosts", "blogCategories", "destinations", "contact", "siteSettings", "faqs", "testimonials", "universities", "courses", "scholarships", "team", "branches", "financialGuides", "studentSupport", "parentGuides", "interviewQuestions", "imageCredits", "navigation", "privacyPolicy", "seoSettings"]);
 
 function readCollection(collection: string) {
   return unstable_cache(async () => {

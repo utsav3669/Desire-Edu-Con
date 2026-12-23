@@ -6,8 +6,9 @@ import { Activity, ArrowUpRight, BookOpen, Building2, Check, ChevronDown, Chevro
 import { cmsCollections, mediaCategories, type CmsCollection } from "@/lib/cms/collections";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import StructuredFieldsEditor from "@/components/admin/StructuredFieldsEditor";
+import HomepageServicesStyleControls from "@/components/admin/HomepageServicesStyleControls";
 import PageSectionWidgets, { type SectionWidget } from "@/components/admin/PageSectionWidgets";
-import { homepageSectionDefaults, mergeHomepageSections } from "@/lib/cms/homepage-sections";
+import { homepageDisplayOrder, homepageSectionDefaults, mergeHomepageSections } from "@/lib/cms/homepage-sections";
 import { aboutSectionDefaults, mergeAboutSections } from "@/lib/cms/about-sections";
 import { mergeRoutePageSections, routePageSectionDefaults } from "@/lib/cms/route-page-sections";
 import { normalizeMainNavigation } from "@/lib/cms/navigation";
@@ -43,7 +44,7 @@ const routeTargets: Record<string, string[]> = {
 };
 const websiteSettingsCollections = ["pages", "financialGuides", "studentSupport", "parentGuides", "interviewQuestions", "faqs", "blogCategories", "imageCredits", "navigation", "privacyPolicy", "seoSettings", "branches"];
 const homepageWidgetKeys = ["hero", "introduction", "whyDesire", "parents", "services", "process", "destinations", "universities", "testimonials", "journal", "offices", "globalDestinations"];
-const homepageOrderKeys = ["hero", "introduction", "services", "destinations", "universities", "testimonials", "journal", "offices", "globalDestinations"];
+const homepageOrderKeys = homepageDisplayOrder;
 const reorderableRouteSlugs = ["services", "study-abroad", "universities", "courses", "scholarships", "team-office", "success-stories", "blog", "contact", "appointments", "plan-your-finances", "student-support", "parents", "prepare", "arrival", "faqs", "image-credits", "privacy-policy"];
 
 function pageRootForView(key: string) {
@@ -395,6 +396,7 @@ export default function AdminConsole() {
 
   let activeSectionVisible = true;
   try { const data = JSON.parse(sectionDraftData); activeSectionVisible = data.visible !== false; } catch { activeSectionVisible = false; }
+  const isHomepageServicesSection = activeSection?.collectionKey === "homepage" && activeSection.key === "services";
   const sectionPreviewPath = sectionRoot?.slug === "homepage" ? "/" : sectionRoot?.slug === "about" ? "/about" : pagePreviewPaths[sectionRoot?.slug ?? ""] ?? (collection?.path || "/");
 
   if (checking) return <div className="desire-admin-loading"><span className="admin-spinner" />Preparing admin workspace…</div>;
@@ -435,8 +437,8 @@ export default function AdminConsole() {
       <header className="admin-full-section-toolbar"><div className="admin-full-section-title"><button type="button" className="admin-secondary-button admin-small" onClick={() => setActiveSection(null)}><ChevronRight className="admin-back-chevron" size={14} />Back to {collection?.label ?? "page"}</button><div><small>{sectionRecord?.title ?? "PAGE"} / SECTION</small><h1>{activeSection.key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ")}</h1></div></div><div className="admin-full-section-actions"><a className="admin-secondary-button admin-small" href={sectionPreviewPath} target="_blank" rel="noreferrer">Preview page <ArrowUpRight size={14} /></a><button className="admin-secondary-button" type="submit" form="admin-section-edit-form" disabled={sectionSaving}>{sectionSaving ? "Saving…" : "Save changes"}</button><button className="admin-primary-button" type="button" disabled={sectionSaving} onClick={() => void commitSection(true)}>{sectionSaving ? "Saving…" : "Publish section"}</button></div></header>
       {error && <div className="admin-full-section-error" role="alert">{error}<button type="button" onClick={() => setError("")}>Dismiss</button></div>}
       <form id="admin-section-edit-form" className="admin-full-section-body" onSubmit={saveSection}>
-        <main className="admin-full-section-main"><div className="admin-full-section-intro"><span>SECTION CONTENT</span><p>Edit the fields used by this existing website section. Media selection writes to the same CMS record.</p></div><StructuredFieldsEditor value={sectionDraftData} onChange={setSectionDraftData} onValidityChange={setSectionStructuredValid} onPickMedia={(path) => void chooseFieldMedia(path)} sectionKey={activeSection.key} /></main>
-        <aside className="admin-full-section-settings"><div className="admin-full-settings-heading"><Settings2 size={17} /><div><strong>Section settings</strong><small>Visibility and supported display options</small></div></div><label className="admin-section-visible-control"><span><strong>Show on website</strong><small>Hidden sections remain saved in the CMS.</small></span><input type="checkbox" checked={activeSectionVisible} onChange={(event) => setEditorSectionVisibility(event.target.checked)} /></label><div className="admin-settings-note"><strong>Layout, spacing and media</strong><p>Existing layout, background, image, typography and responsive fields are available in the section content editor when that section supports them.</p></div><div className="admin-settings-note"><strong>Publishing status</strong><p>Current page status: <em className={`status-${sectionRecord?.status ?? "published"}`}>{sectionRecord?.status ?? "published"}</em></p></div></aside>
+        <main className="admin-full-section-main"><div className="admin-full-section-intro"><span>SECTION CONTENT</span><p>Edit the fields used by this existing website section. Media selection writes to the same CMS record.</p></div><StructuredFieldsEditor value={sectionDraftData} onChange={setSectionDraftData} onValidityChange={setSectionStructuredValid} onPickMedia={(path) => void chooseFieldMedia(path)} sectionKey={activeSection.key} hideDesignField={isHomepageServicesSection} /></main>
+        <aside className="admin-full-section-settings"><div className="admin-full-settings-heading"><Settings2 size={17} /><div><strong>Section settings</strong><small>Visibility and supported display options</small></div></div><label className="admin-section-visible-control"><span><strong>Show on website</strong><small>Hidden sections remain saved in the CMS.</small></span><input type="checkbox" checked={activeSectionVisible} onChange={(event) => setEditorSectionVisibility(event.target.checked)} /></label>{isHomepageServicesSection && <HomepageServicesStyleControls value={sectionDraftData} onChange={setSectionDraftData} />}<div className="admin-settings-note"><strong>{isHomepageServicesSection ? "Responsive behaviour" : "Layout, spacing and media"}</strong><p>{isHomepageServicesSection ? "Desktop uses three columns, tablet two and mobile one. Save or publish to apply these styles to the homepage." : "Existing layout, background, image, typography and responsive fields are available in the section content editor when that section supports them."}</p></div><div className="admin-settings-note"><strong>Publishing status</strong><p>Current page status: <em className={`status-${sectionRecord?.status ?? "published"}`}>{sectionRecord?.status ?? "published"}</em></p></div></aside>
       </form>
     </div>}
 

@@ -102,8 +102,8 @@ function FieldNode({
 }
 
 export default function StructuredFieldsEditor({
-  value, onChange, onValidityChange, onPickMedia, sectionKey,
-}: { value: string; onChange: (value: string) => void; onValidityChange: (valid: boolean) => void; onPickMedia: (path: string) => void; sectionKey?: string }) {
+  value, onChange, onValidityChange, onPickMedia, sectionKey, hideDesignField = false,
+}: { value: string; onChange: (value: string) => void; onValidityChange: (valid: boolean) => void; onPickMedia: (path: string) => void; sectionKey?: string; hideDesignField?: boolean }) {
   const [selectedSection, setSelectedSection] = useState("");
   const data = useMemo(() => parseObject(value) ?? {}, [value]);
   const pageSections = !sectionKey && data.sections && typeof data.sections === "object" && !Array.isArray(data.sections) ? data.sections as Record<string, unknown> : null;
@@ -128,7 +128,7 @@ export default function StructuredFieldsEditor({
   }
 
   return <div className="admin-field-editor">
-    {sectionKey ? <section className="admin-single-widget-fields"><div className="admin-field-grid">{Object.entries(data).map(([key, fieldValue]) => <FieldNode key={key} name={key} path={[key]} value={fieldValue} onChange={update} onPickMedia={pick} />)}</div><details className="admin-json-advanced"><summary>Advanced JSON editor</summary><p className="admin-help">Use this for bulk edits. The object must contain valid JSON.</p><textarea className="admin-json-input" rows={12} spellCheck={false} value={value} aria-invalid={!parseObject(value)} onChange={(event) => { const raw = event.target.value; onChange(raw); onValidityChange(Boolean(parseObject(raw))); }} /></details></section> : sectionKeys.length ? <div className="admin-page-sections">
+    {sectionKey ? <section className="admin-single-widget-fields"><div className="admin-field-grid">{Object.entries(data).filter(([key]) => !(hideDesignField && key === "design")).map(([key, fieldValue]) => <FieldNode key={key} name={key} path={[key]} value={fieldValue} onChange={update} onPickMedia={pick} />)}</div><details className="admin-json-advanced"><summary>Advanced JSON editor</summary><p className="admin-help">Use this for bulk edits. The object must contain valid JSON.</p><textarea className="admin-json-input" rows={12} spellCheck={false} value={value} aria-invalid={!parseObject(value)} onChange={(event) => { const raw = event.target.value; onChange(raw); onValidityChange(Boolean(parseObject(raw))); }} /></details></section> : sectionKeys.length ? <div className="admin-page-sections">
       <div className="admin-page-section-list" aria-label="Page sections">
         {sectionKeys.map((key, index) => {
           const section = pageSections![key];
