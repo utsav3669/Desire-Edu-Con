@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: { params: { collection:
   const table = tableForCollection(params.collection);
   if (!table) return error("Unknown CMS module.", 404);
   let record;
-  try { record = normalizeRecord(await readJsonObject(request)); validateCmsRecord(params.collection, record.slug, record.data); } catch (e) { return error(e instanceof Error ? e.message : "Invalid record.", e instanceof CmsRequestError ? e.status : 400); }
+  try { record = normalizeRecord(await readJsonObject(request)); validateCmsRecord(params.collection, record.slug, record.data, record.status); } catch (e) { return error(e instanceof Error ? e.message : "Invalid record.", e instanceof CmsRequestError ? e.status : 400); }
   const id = randomUUID();
   try {
     const sql = cmsSql();

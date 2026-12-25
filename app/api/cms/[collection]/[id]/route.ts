@@ -47,7 +47,7 @@ export async function PATCH(request: Request, { params }: { params: { collection
   const table = tableForCollection(params.collection);
   if (!table) return error("Unknown CMS module.", 404);
   let record;
-  try { record = normalizeRecord(await readJsonObject(request)); validateCmsRecord(params.collection, record.slug, record.data); } catch (e) { return error(e instanceof Error ? e.message : "Invalid record.", e instanceof CmsRequestError ? e.status : 400); }
+  try { record = normalizeRecord(await readJsonObject(request)); validateCmsRecord(params.collection, record.slug, record.data, record.status); } catch (e) { return error(e instanceof Error ? e.message : "Invalid record.", e instanceof CmsRequestError ? e.status : 400); }
   const sql = cmsSql();
   try {
     const [updated] = await sql.query(
@@ -89,6 +89,10 @@ export async function DELETE(request: Request, { params }: { params: { collectio
   const table = tableForCollection(params.collection);
   if (!table) return error("Unknown CMS module.", 404);
   const sql = cmsSql();
+  if (params.collection === "navigation") {
+    const [existing] = await sql.query("SELECT slug FROM cms_navigation WHERE id = $1 LIMIT 1", [params.id]) as unknown as Array<{ slug: string | null }>;
+    if (existing?.slug === "main") return error("The primary navigation cannot be deleted.", 409);
+  }
   const deleted = await sql.query(
     `WITH removed AS (DELETE FROM ${table} WHERE id = $1 RETURNING id, title),
      revisions AS (DELETE FROM cms_content_revisions WHERE collection = $2 AND record_id = $1)

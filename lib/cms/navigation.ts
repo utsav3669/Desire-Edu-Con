@@ -1,4 +1,4 @@
-export type NavigationLink = { label: string; href: string; prefix?: string; all?: boolean; sectionLabel?: boolean };
+export type NavigationLink = { label: string; href: string; prefix?: string; all?: boolean; sectionLabel?: boolean; visible?: boolean; targetBlank?: boolean };
 export type MainNavigationItem = NavigationLink & { cta?: boolean; panelClass?: "destination-menu" | "small-dropdown"; children?: NavigationLink[] };
 export type FooterNavigationGroup = { label: string; items: NavigationLink[] };
 
@@ -22,12 +22,20 @@ function safeLink(value: unknown): NavigationLink | null {
   const href = typeof item.href === "string" ? item.href.trim().slice(0, 500) : "";
   if (!label) return null;
   if (item.sectionLabel === true) return { label, href: "", sectionLabel: true };
-  if (!href.startsWith("/") || href.startsWith("//") || href.includes("\\")) return null;
+  const external = /^https?:\/\//i.test(href);
+  if (external) {
+    try {
+      const url = new URL(href);
+      if (!(url.protocol === "http:" || url.protocol === "https:") || !url.hostname || url.username || url.password) return null;
+    } catch { return null; }
+  } else if (!href.startsWith("/") || href.startsWith("//") || href.includes("\\")) return null;
   return {
     label,
     href,
     ...(typeof item.prefix === "string" ? { prefix: item.prefix.slice(0, 12) } : {}),
     ...(item.all === true ? { all: true } : {}),
+    ...(typeof item.visible === "boolean" ? { visible: item.visible } : {}),
+    ...(typeof item.targetBlank === "boolean" ? { targetBlank: item.targetBlank } : {}),
   };
 }
 
@@ -48,7 +56,11 @@ export function normalizeMainNavigation(data: Record<string, unknown> | null | u
     const panelClass: MainNavigationItem["panelClass"] = raw.panelClass === "destination-menu" || raw.panelClass === "small-dropdown" ? raw.panelClass : undefined;
     return [{ ...base, ...(raw.cta === true ? { cta: true } : {}), ...(panelClass ? { panelClass } : {}), ...(children.length ? { children } : {}) }];
   });
-  if (data.navigationVersion === 2) return parsed.slice(0, 9);
+  if (data.navigationVersion === 2) {
+    const home = parsed.find((item) => item.href === "/" || item.label.toLocaleLowerCase() === "home");
+    const remaining = parsed.filter((item) => item !== home && item.href !== "/" && item.label.toLocaleLowerCase() !== "home");
+    return [{ label: "Home", href: "/", visible: true }, ...remaining].slice(0, 9);
+  }
   const labelKey = (label: string) => label.trim().toLowerCase().replace(/\s+/g, " ");
   const aliases: Record<string, (typeof mainOrder)[number]> = {
     home: "Home", destinations: "Destinations", "study abroad": "Destinations", finances: "Finances", finance: "Finances",
@@ -80,6 +92,20 @@ export function normalizeMainNavigation(data: Record<string, unknown> | null | u
       .filter((item, index, list) => list.findIndex((candidate) => item.sectionLabel ? candidate.sectionLabel && candidate.label === item.label : !candidate.sectionLabel && candidate.href === item.href) === index);
     return { ...fallback, ...stored, label, ...(label === "Contact" ? { cta: true } : {}), ...(children.length ? { children } : {}) };
   });
+}
+
+export function isExternalNavigationHref(href: string) {
+  return /^https?:\/\//i.test(href);
+}
+
+export function isSafeNavigationHref(href: string) {
+  if (isExternalNavigationHref(href)) {
+    try {
+      const url = new URL(href);
+      return (url.protocol === "http:" || url.protocol === "https:") && Boolean(url.hostname) && !url.username && !url.password;
+    } catch { return false; }
+  }
+  return href.startsWith("/") && !href.startsWith("//") && !href.includes("\\");
 }
 
 export function normalizeFooterNavigation(data: Record<string, unknown> | null | undefined): FooterNavigationGroup[] | null {

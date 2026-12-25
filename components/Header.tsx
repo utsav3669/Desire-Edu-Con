@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Mail, MapPin, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Mail, MapPin, Menu, MessageCircle, X } from "lucide-react";
 import { countries, site } from "@/lib/content";
 import { financeSections } from "@/lib/guide-content";
 import type { MainNavigationItem } from "@/lib/cms/navigation";
@@ -13,6 +13,7 @@ export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?:
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -23,8 +24,18 @@ export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?:
     document.body.classList.toggle("nav-open", open);
     return () => document.body.classList.remove("nav-open");
   }, [open]);
-  const close = () => setOpen(false);
+  const close = () => { setOpen(false); setOpenDropdown(null); };
   const isActive = (href: string) => href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const managedLink = (item: MainNavigationItem, child = false) => {
+    const active = !/^https?:\/\//i.test(item.href) && isActive(item.href);
+    const className = `${active ? "is-active " : ""}${item.cta ? "nav-cta" : ""}`.trim() || undefined;
+    const content = <>{item.prefix && <span>{item.prefix}</span>} {item.label}{item.all && <> <ArrowUpRight size={15} /></>}{item.cta && <> <ArrowUpRight size={15} /></>}</>;
+    const ariaCurrent = active ? "page" : undefined;
+    const target = item.targetBlank ? "_blank" : undefined;
+    const rel = target ? "noopener noreferrer" : undefined;
+    if (/^https?:\/\//i.test(item.href) || target) return <a href={item.href} className={`${className ?? ""}${child && item.all ? " dropdown-all" : ""}`.trim() || undefined} aria-current={ariaCurrent} target={target} rel={rel} onClick={close}>{content}</a>;
+    return <Link href={item.href} className={`${className ?? ""}${child && item.all ? " dropdown-all" : ""}`.trim() || undefined} aria-current={ariaCurrent} onClick={close}>{content}</Link>;
+  };
 
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
@@ -52,17 +63,19 @@ export default function Header({ siteInfo = site, mainNavigation }: { siteInfo?:
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
         <nav className={`main-nav ${open ? "nav-visible" : ""}`} aria-label="Main navigation">
-          {mainNavigation ? mainNavigation.map((item) => {
-            const active = isActive(item.href);
-            if (item.children?.length) return <div className="nav-dropdown" key={item.href + item.label}>
-              <Link href={item.href} className={`${active ? "is-active " : ""}${item.cta ? "nav-cta" : ""}`} aria-current={pathname === item.href ? "page" : undefined} onClick={close}>{item.label}{item.cta && <> <ArrowUpRight size={15} /></>}</Link>
+          {mainNavigation ? mainNavigation.filter((item) => item.visible !== false).map((item) => {
+            const children = item.children?.filter((child) => child.visible !== false) ?? [];
+            const key = `${item.href}:${item.label}`;
+            if (children.length) return <div className={`nav-dropdown ${openDropdown === key ? "mobile-dropdown-open" : ""}`} key={key}>
+              {managedLink(item)}
+              <button type="button" className="mobile-dropdown-toggle" aria-label={`${openDropdown === key ? "Close" : "Open"} ${item.label} links`} aria-expanded={openDropdown === key} onClick={() => setOpenDropdown(openDropdown === key ? null : key)}><ChevronDown size={16} /></button>
               <div className={`dropdown-panel ${item.panelClass ?? "small-dropdown"}`}>
-                {item.children.map((child, index) => child.sectionLabel
+                {children.map((child, index) => child.sectionLabel
                   ? <span className="dropdown-label" key={`section-${index}`}>{child.label}</span>
-                  : <Link key={`${child.href}-${child.label}`} href={child.href} className={child.all ? "dropdown-all" : undefined} aria-current={pathname === child.href ? "page" : undefined} onClick={close}>{child.prefix && <span>{child.prefix}</span>} {child.label}{child.all && <> <ArrowUpRight size={15} /></>}</Link>)}
+                  : <span className="managed-dropdown-link" key={`${child.href}-${child.label}`}>{managedLink({ ...child, cta: false }, true)}</span>)}
               </div>
             </div>;
-            return <Link key={item.href + item.label} href={item.href} className={`${active ? "is-active" : ""}${item.cta ? " nav-cta" : ""}`} aria-current={active ? "page" : undefined} onClick={close}>{item.label}{item.cta && <> <ArrowUpRight size={15} /></>}</Link>;
+            return <span className="managed-main-link" key={key}>{managedLink(item)}</span>;
           }) : <>
           <Link href="/" aria-current={isActive("/") ? "page" : undefined} onClick={close}>Home</Link>
           <div className="nav-dropdown">

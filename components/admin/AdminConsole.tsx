@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { upload } from "@vercel/blob/client";
-import { Activity, ArrowUpRight, BookOpen, Building2, Check, ChevronDown, ChevronRight, Clock3, Compass, Copy, FileImage, FileText, Globe2, ImagePlus, LayoutDashboard, Library, LockKeyhole, LogOut, Mail, Menu, MessageCircle, Newspaper, Plus, Search, Settings2, Shield, Sparkles, Trash2, Upload, Users, Video, X } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, Building2, Check, ChevronDown, ChevronRight, Clock3, Compass, Copy, FileImage, FileText, Globe2, ImagePlus, LayoutDashboard, Library, ListOrdered, LockKeyhole, LogOut, Mail, Menu, MessageCircle, Newspaper, Plus, Search, Settings2, Shield, Sparkles, Trash2, Upload, Users, Video, X } from "lucide-react";
 import { cmsCollections, mediaCategories, type CmsCollection } from "@/lib/cms/collections";
 import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import StructuredFieldsEditor from "@/components/admin/StructuredFieldsEditor";
 import HomepageServicesStyleControls from "@/components/admin/HomepageServicesStyleControls";
 import PageSectionWidgets, { type SectionWidget } from "@/components/admin/PageSectionWidgets";
+import NavigationManager from "@/components/admin/NavigationManager";
 import { homepageDisplayOrder, homepageSectionDefaults, mergeHomepageSections } from "@/lib/cms/homepage-sections";
 import { aboutSectionDefaults, mergeAboutSections } from "@/lib/cms/about-sections";
 import { mergeRoutePageSections, routePageSectionDefaults } from "@/lib/cms/route-page-sections";
-import { normalizeMainNavigation } from "@/lib/cms/navigation";
+import { normalizeMainNavigation, type MainNavigationItem } from "@/lib/cms/navigation";
 
 type RecordItem = { id: string; title: string; slug: string | null; status: string; position: number; scheduledAt?: string | null; data: Record<string, unknown>; updatedAt?: string };
 type MediaItem = { id: string; publicPath: string; filename: string; title: string; url: string; storage: string; category: string; mimeType: string; fileSize: number; width: number | null; height: number | null; altText: string; caption: string; description: string; creator: string; sourceUrl: string; license: string; licenseUrl: string; usage: string[]; createdAt: string };
@@ -32,7 +33,7 @@ const adminPages = [
   ["homepage", "Homepage"], ["about", "About"], ["services", "Services"], ["destinations", "Destinations"],
   ["universities", "Universities"], ["courses", "Courses"], ["scholarships", "Scholarships"], ["team", "Team"],
   ["testimonials", "Testimonials"], ["blogPosts", "Blogs"], ["contact", "Contact"], ["enquiries", "Enquiries"],
-  ["appointments", "Appointments"], ["mediaLibrary", "Media Library"], ["footerSettings", "Footer Settings"], ["websiteSettings", "Website Settings"],
+  ["appointments", "Appointments"], ["navigation", "Navigation Management"], ["mediaLibrary", "Media Library"], ["footerSettings", "Footer Settings"], ["websiteSettings", "Website Settings"],
 ] as const;
 const routeTargets: Record<string, string[]> = {
   services: ["services", "service-detail"], destinations: ["study-abroad", "destination-detail", "destination-guide-detail"],
@@ -42,7 +43,7 @@ const routeTargets: Record<string, string[]> = {
   parentGuides: ["parents"], interviewQuestions: ["interview-preparation"], faqs: ["faqs"], privacyPolicy: ["privacy-policy"],
   imageCredits: ["image-credits"], pages: Object.keys(routePageSectionDefaults),
 };
-const websiteSettingsCollections = ["pages", "financialGuides", "studentSupport", "parentGuides", "interviewQuestions", "faqs", "blogCategories", "imageCredits", "navigation", "privacyPolicy", "seoSettings", "branches"];
+const websiteSettingsCollections = ["pages", "financialGuides", "studentSupport", "parentGuides", "interviewQuestions", "faqs", "blogCategories", "imageCredits", "privacyPolicy", "seoSettings", "branches"];
 const homepageWidgetKeys = ["hero", "introduction", "whyDesire", "parents", "services", "process", "destinations", "universities", "testimonials", "journal", "offices", "globalDestinations"];
 const homepageOrderKeys = homepageDisplayOrder;
 const reorderableRouteSlugs = ["services", "study-abroad", "universities", "courses", "scholarships", "team-office", "success-stories", "blog", "contact", "appointments", "plan-your-finances", "student-support", "parents", "prepare", "arrival", "faqs", "image-credits", "privacy-policy"];
@@ -82,6 +83,7 @@ export default function AdminConsole() {
   const [sectionDraftData, setSectionDraftData] = useState("{}");
   const [sectionStructuredValid, setSectionStructuredValid] = useState(true);
   const [sectionSaving, setSectionSaving] = useState(false);
+  const [navigationSaving, setNavigationSaving] = useState(false);
   const [sectionRefresh, setSectionRefresh] = useState(0);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftSlug, setDraftSlug] = useState("");
@@ -102,6 +104,7 @@ export default function AdminConsole() {
   const [mediaOffset, setMediaOffset] = useState(0);
   const mediaOffsetRef = useRef(0);
   const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaError, setMediaError] = useState("");
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const [mediaEditor, setMediaEditor] = useState<MediaItem | null>(null);
   const [mediaDraft, setMediaDraft] = useState<Partial<MediaItem>>({});
@@ -180,15 +183,14 @@ export default function AdminConsole() {
     finally { setLoading(false); }
   }, [csrf, recordSearch, recordStatus, sort, view]);
 
-  const loadMedia = useCallback(async (reset = true, openPicker = false) => {
+  const loadMedia = useCallback(async (reset = true) => {
     if (!csrf) return;
-    setMediaLoading(true); setError(""); const offset = reset ? 0 : mediaOffsetRef.current;
+    setMediaLoading(true); setError(""); setMediaError(""); const offset = reset ? 0 : mediaOffsetRef.current;
     try {
       const params = new URLSearchParams({ q: mediaSearch, category: mediaCategory, type: mediaType, sort: mediaSort === "alpha" ? "alphabetical" : "date", limit: "60", offset: String(offset) });
       const result = await json<{ records: MediaItem[]; total: number }>(await fetchWithTimeout(`/api/cms/media?${params}`, { cache: "no-store" }));
       setMedia((current) => reset ? result.records : [...current, ...result.records]); setMediaTotal(result.total); setMediaOffset(offset + result.records.length); mediaOffsetRef.current = offset + result.records.length;
-      if (openPicker) setPickerOpen(true);
-    } catch (e) { setError(e instanceof Error ? e.message : "Media could not be loaded."); }
+    } catch (e) { const message = e instanceof Error ? e.message : "Media could not be loaded."; setError(message); setMediaError(message); }
     finally { setMediaLoading(false); }
   }, [csrf, mediaCategory, mediaSearch, mediaSort, mediaType]);
 
@@ -200,6 +202,7 @@ export default function AdminConsole() {
   useEffect(() => { if (user) void loadStats(); }, [user, loadStats]);
   useEffect(() => { if (collection && user) void loadRecords(collection.key); }, [collection, user, loadRecords]);
   useEffect(() => { if (view === "mediaLibrary" && user) void loadMedia(); }, [view, user, loadMedia]);
+  useEffect(() => { if (pickerOpen && user && csrf) void loadMedia(); }, [pickerOpen, user, csrf, loadMedia]);
   useEffect(() => { if (view === "users" && user?.role === "super_admin") void loadUsers(); }, [view, user, loadUsers]);
   useEffect(() => {
     if (!user || !csrf || !sectionRoot || !sectionDefaults) { setSectionRecord(null); return; }
@@ -225,7 +228,7 @@ export default function AdminConsole() {
     try { await fetchWithTimeout("/api/admin/logout", { method: "POST", headers: headers() }); } catch {}
     setUser(null); setCsrf(""); setStats(null); setView("dashboard");
   }
-  function navigate(key: string) { if (key === "footerSettings" || key === "siteSettings") setSettingsContext("footer"); else if (key === "websiteSettings" || websiteSettingsCollections.includes(key)) setSettingsContext("website"); setView(key); setNavOpen(false); setError(""); setActiveSection(null); setEditorOpen(false); setSectionTarget(routeTargets[key]?.[0] ?? (key === "pages" ? routeTargets.pages[0] : "study-abroad")); }
+  function navigate(key: string) { if (key === "footerSettings" || key === "siteSettings") setSettingsContext("footer"); else if (key === "navigation" || key === "websiteSettings" || websiteSettingsCollections.includes(key)) setSettingsContext("website"); setView(key); setNavOpen(false); setError(""); setActiveSection(null); setEditorOpen(false); setSectionTarget(routeTargets[key]?.[0] ?? (key === "pages" ? routeTargets.pages[0] : "study-abroad")); }
   function navigateSettings(key: string, area: "website" | "footer") { setSettingsContext(area); setView(key); setNavOpen(false); setError(""); setSectionTarget(routeTargets[key]?.[0] ?? routeTargets.pages[0]); }
   function newRecord() {
     setEditing(null); setDraftTitle(""); setDraftSlug(""); setDraftStatus("draft"); setDraftPosition(String(records.length)); setDraftDate("");
@@ -318,6 +321,20 @@ export default function AdminConsole() {
       setEditorOpen(false); message(draftStatus === "published" ? "Content published." : "Content saved."); await Promise.all([loadRecords(collection.key), loadStats()]);
     } catch (e) { setError(e instanceof Error ? e.message : "Content could not be saved."); }
   }
+  async function publishNavigation(items: MainNavigationItem[]) {
+    const record = records.find((item) => item.slug === "main");
+    if (!record || !record.id || record.id.startsWith("default:")) { setError("The existing main navigation record could not be found."); return false; }
+    setNavigationSaving(true); setError("");
+    try {
+      const data = { ...record.data, navigationVersion: 2, items };
+      const body = { title: record.title, slug: "main", status: "published", position: record.position, scheduledAt: null, data };
+      await json(await fetchWithTimeout(`/api/cms/navigation/${record.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...headers() }, body: JSON.stringify(body) }));
+      message("Navigation published.");
+      await Promise.all([loadRecords("navigation"), loadStats()]);
+      return true;
+    } catch (e) { setError(e instanceof Error ? e.message : "Navigation could not be published."); return false; }
+    finally { setNavigationSaving(false); }
+  }
   async function deleteRecord(item: RecordItem) {
     if (item.id.startsWith("default:")) { setError("Built-in page sections are saved when you publish the page record."); return; }
     if (!collection || !window.confirm(`Delete “${item.title}”? This cannot be undone.`)) return;
@@ -350,7 +367,7 @@ export default function AdminConsole() {
     } catch { if (activeSection) setSectionDraftData(JSON.stringify({ image: item.url }, null, 2)); else setDraftData(JSON.stringify({ image: item.url }, null, 2)); }
     setPickerOpen(false); message("Media URL added to this content record.");
   }
-  async function chooseFieldMedia(path: string) { setMediaKey(path); await loadMedia(true, true); }
+  function chooseFieldMedia(path: string) { setMediaKey(path); setMediaError(""); setPickerOpen(true); }
   async function uploadFiles(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
     const files = Array.from(input.files ?? []); if (!files.length) return;
@@ -408,8 +425,8 @@ export default function AdminConsole() {
       <div className="admin-workspace"><span className="admin-workspace-badge">D</span><span><strong>Desire Education</strong><small>Website workspace</small></span><ChevronDown size={14} /></div>
       <nav className="admin-nav"><button className={`admin-nav-item ${view === "dashboard" ? "active" : ""}`} onClick={() => navigate("dashboard")}><LayoutDashboard size={17} />Dashboard</button>
         {adminPages.map(([key, label]) => {
-          const active = view === key || (key === "websiteSettings" && (view === "websiteSettings" || websiteSettingsCollections.includes(view))) || (key === "footerSettings" && (view === "footerSettings" || view === "siteSettings" || (view === "navigation" && settingsContext === "footer")));
-          const Icon = key === "destinations" ? Compass : key === "universities" ? Building2 : key === "courses" ? BookOpen : key === "scholarships" ? Sparkles : key === "team" ? Users : key === "testimonials" ? MessageCircle : key === "blogPosts" ? Newspaper : key === "mediaLibrary" ? ImagePlus : key === "footerSettings" || key === "websiteSettings" ? Settings2 : key === "enquiries" || key === "appointments" ? Mail : FileText;
+          const active = (view === key && (key !== "navigation" || settingsContext === "website")) || (key === "websiteSettings" && (view === "websiteSettings" || websiteSettingsCollections.includes(view))) || (key === "footerSettings" && (view === "footerSettings" || view === "siteSettings" || (view === "navigation" && settingsContext === "footer")));
+          const Icon = key === "destinations" ? Compass : key === "universities" ? Building2 : key === "courses" ? BookOpen : key === "scholarships" ? Sparkles : key === "team" ? Users : key === "testimonials" ? MessageCircle : key === "blogPosts" ? Newspaper : key === "mediaLibrary" ? ImagePlus : key === "navigation" ? ListOrdered : key === "footerSettings" || key === "websiteSettings" ? Settings2 : key === "enquiries" || key === "appointments" ? Mail : FileText;
           return <button key={key} className={`admin-nav-item ${active ? "active" : ""}`} onClick={() => navigate(key)}><Icon size={16} />{label}</button>;
         })}
         {user.role === "super_admin" && <div className="admin-nav-group"><span className="admin-nav-label"><Shield size={13} />System</span><button className={`admin-nav-item ${view === "users" ? "active" : ""}`} onClick={() => navigate("users")}><Users size={16} />Users &amp; roles</button><button className={`admin-nav-item ${view === "activity" ? "active" : ""}`} onClick={() => navigate("activity")}><Activity size={16} />Activity logs</button></div>}
@@ -417,16 +434,17 @@ export default function AdminConsole() {
       <div className="admin-sidebar-bottom"><div className="admin-connection"><span /><div><strong>CMS connected</strong><small>Persistent content storage</small></div></div><button className="admin-user-menu" onClick={signOut}><span className="admin-avatar">{user.name.slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>{user.role.replaceAll("_", " ")}</small></span><LogOut size={15} /></button></div>
     </aside>
     <section className="admin-main-column">
-      <header className="admin-topbar"><button className="admin-mobile-menu" onClick={() => setNavOpen(true)} aria-label="Open navigation"><Menu size={19} /></button><div className="admin-breadcrumb"><span>Desire Admin</span><ChevronRight size={14} /><strong>{view === "dashboard" ? "Overview" : view === "mediaLibrary" ? "Media Library" : view === "users" ? "Users & roles" : view === "activity" ? "Activity logs" : view === "footerSettings" ? "Footer Settings" : view === "websiteSettings" ? "Website Settings" : collection?.label}</strong></div><div className="admin-top-actions"><button className="admin-icon-button" title="Activity" onClick={() => navigate("activity")}><Activity size={17} /></button><button className="admin-avatar" onClick={signOut} title="Sign out">{user.name.slice(0, 1).toUpperCase()}</button></div></header>
+      <header className="admin-topbar"><button className="admin-mobile-menu" onClick={() => setNavOpen(true)} aria-label="Open navigation"><Menu size={19} /></button><div className="admin-breadcrumb"><span>Desire Admin</span><ChevronRight size={14} /><strong>{view === "dashboard" ? "Overview" : view === "mediaLibrary" ? "Media Library" : view === "users" ? "Users & roles" : view === "activity" ? "Activity logs" : view === "footerSettings" ? "Footer Settings" : view === "websiteSettings" ? "Website Settings" : view === "navigation" ? settingsContext === "footer" ? "Footer Navigation" : "Navigation Management" : collection?.label}</strong></div><div className="admin-top-actions"><button className="admin-icon-button" title="Activity" onClick={() => navigate("activity")}><Activity size={17} /></button><button className="admin-avatar" onClick={signOut} title="Sign out">{user.name.slice(0, 1).toUpperCase()}</button></div></header>
       {error && <div className="admin-inline-alert" role="alert">{error}<button onClick={() => setError("")} aria-label="Dismiss"><X size={15} /></button></div>}
       {view === "dashboard" && <Dashboard stats={stats} refresh={() => void loadStats()} navigate={navigate} quickCreate={(key) => { navigate(key); setEditing(null); setDraftTitle(""); setDraftSlug(""); setDraftStatus("draft"); setDraftPosition("0"); setDraftDate(""); setDraftData("{}"); setStructuredValid(true); setEditorOpen(true); }} />}
       {view === "websiteSettings" && <SettingsHub mode="website" open={(key) => navigateSettings(key, "website")} />}
       {view === "footerSettings" && <SettingsHub mode="footer" open={(key) => navigateSettings(key, "footer")} />}
+      {view === "navigation" && settingsContext === "website" && <NavigationManager record={records.find((item) => item.slug === "main") ?? null} loading={loading} saving={navigationSaving} publish={publishNavigation} />}
       {collection && sectionRoot && sectionRecord && <div className="admin-content admin-section-catalog">
         {(view === "pages" || (routeTargets[view]?.length ?? 0) > 1) && <label className="admin-section-target">Page or template<select value={sectionTarget} onChange={(event) => setSectionTarget(event.target.value)}>{(view === "pages" ? routeTargets.pages : routeTargets[view] ?? []).map((slug) => <option key={slug} value={slug}>{slug.split("-").map((part) => part[0]?.toUpperCase() + part.slice(1)).join(" ")}</option>)}</select></label>}
         {sectionLoading ? <div className="admin-loading-row"><span className="admin-spinner" />Loading page sections…</div> : <PageSectionWidgets title={sectionRecord.title} description={`Edit each existing ${sectionRoot.slug === "homepage" ? "homepage" : sectionRoot.slug === "about" ? "About" : "page"} section independently. Saved changes use the current ${sectionRoot.collectionKey} CMS record.`} widgets={sectionWidgets} reorderableKeys={sectionRoot.slug === "homepage" ? sectionWidgets.filter((item) => homepageOrderKeys.includes(item.key)).map((item) => item.key) : sectionRoot.slug === "about" || reorderableRouteSlugs.includes(sectionRoot.slug) ? sectionWidgets.map((item) => item.key) : []} onEdit={editSection} onToggle={(key, visible) => void toggleSection(key, visible)} onMove={(key, direction) => void moveSection(key, direction)} />}
       </div>}
-      {collection && <CollectionPage collection={collection} records={view === "navigation" ? records.filter((item) => settingsContext === "footer" ? item.slug === "footer" : item.slug === "main") : records} counts={stats?.counts[collection.key]} loading={loading} query={recordSearch} status={recordStatus} sort={sort} setQuery={setRecordSearch} setStatus={setRecordStatus} setSort={setSort} refresh={() => void loadRecords(collection.key)} create={newRecord} edit={editRecord} remove={deleteRecord} history={showHistory} />}
+      {collection && !(view === "navigation" && settingsContext === "website") && <CollectionPage collection={collection} records={view === "navigation" ? records.filter((item) => item.slug === "footer") : records} counts={stats?.counts[collection.key]} loading={loading} query={recordSearch} status={recordStatus} sort={sort} setQuery={setRecordSearch} setStatus={setRecordStatus} setSort={setSort} refresh={() => void loadRecords(collection.key)} create={newRecord} edit={editRecord} remove={deleteRecord} history={showHistory} />}
       {view === "mediaLibrary" && <MediaPage records={media} total={mediaTotal} loading={mediaLoading} offset={mediaOffset} search={mediaSearch} category={mediaCategory} type={mediaType} sort={mediaSort} layout={mediaView} uploading={uploading} uploadCategory={uploadCategory} uploadAlt={uploadAlt} setSearch={setMediaSearch} setCategory={setMediaCategory} setType={setMediaType} setSort={setMediaSort} setLayout={setMediaView} loadMore={() => void loadMedia(false)} refresh={() => void loadMedia()} setUploadCategory={setUploadCategory} setUploadAlt={setUploadAlt} uploadFiles={uploadFiles} select={setSelectedMedia} />}
       {view === "users" && <UsersPage users={users} create={() => setUserModal(true)} update={updateUser} />}
       {view === "activity" && <ActivityPage items={stats?.activity ?? []} refresh={() => void loadStats()} />}
@@ -442,9 +460,19 @@ export default function AdminConsole() {
       </form>
     </div>}
 
-    {editorOpen && collection && <div className="admin-backdrop admin-fullscreen-backdrop"><section className="admin-modal admin-editor" role="dialog" aria-modal="true"><div className="admin-modal-header"><div><small>{collection.label.toUpperCase()}</small><h2>{editing ? "Edit content" : "Create content"}</h2></div><div className="admin-modal-heading-actions">{previewPath && <a className="admin-secondary-button admin-small" href={previewPath} target="_blank" rel="noreferrer">Preview public page <ArrowUpRight size={13} /></a>}<button className="admin-icon-button" onClick={() => setEditorOpen(false)} aria-label="Close"><X size={18} /></button></div></div><form onSubmit={saveRecord}><div className="admin-form-grid"><label>Title<input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} required /></label><label>URL slug<input value={draftSlug} onChange={(event) => setDraftSlug(event.target.value)} placeholder="auto-generated from title" /></label><label>Status<select value={draftStatus} onChange={(event) => setDraftStatus(event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></label><label>Display order<input type="number" value={draftPosition} onChange={(event) => setDraftPosition(event.target.value)} /></label>{draftStatus === "scheduled" && <label className="admin-wide">Publish date<input type="datetime-local" value={draftDate} onChange={(event) => setDraftDate(event.target.value)} required /></label>}</div><div className="admin-json-label"><label htmlFor="cms-json">{collection.key === "homepage" || collection.key === "about" || collection.key === "pages" ? "Page sections" : "Structured content"}</label><button type="button" className="admin-secondary-button admin-small" onClick={() => void loadMedia(true, true)}><ImagePlus size={14} />Select media</button></div><p className="admin-help">Select a page section to edit its copy, links, media, and repeated items. Publishing updates the public page and keeps a revision.</p><StructuredFieldsEditor value={draftData} onChange={setDraftData} onValidityChange={setStructuredValid} onPickMedia={(path) => void chooseFieldMedia(path)} /><div className="admin-media-key"><span>Media field path for the picker above</span><input value={mediaKey} onChange={(event) => setMediaKey(event.target.value)} /></div><div className="admin-modal-actions"><button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Cancel</button><button type="submit" className="admin-primary-button">{draftStatus === "published" ? "Save and publish" : "Save changes"}</button></div></form></section></div>}
+    {editorOpen && collection && <div className="admin-backdrop admin-fullscreen-backdrop"><section className="admin-modal admin-editor" role="dialog" aria-modal="true"><div className="admin-modal-header"><div><small>{collection.label.toUpperCase()}</small><h2>{editing ? "Edit content" : "Create content"}</h2></div><div className="admin-modal-heading-actions">{previewPath && <a className="admin-secondary-button admin-small" href={previewPath} target="_blank" rel="noreferrer">Preview public page <ArrowUpRight size={13} /></a>}<button className="admin-icon-button" onClick={() => setEditorOpen(false)} aria-label="Close"><X size={18} /></button></div></div><form onSubmit={saveRecord}><div className="admin-form-grid"><label>Title<input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} required /></label><label>URL slug<input value={draftSlug} onChange={(event) => setDraftSlug(event.target.value)} placeholder="auto-generated from title" /></label><label>Status<select value={draftStatus} onChange={(event) => setDraftStatus(event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></label><label>Display order<input type="number" value={draftPosition} onChange={(event) => setDraftPosition(event.target.value)} /></label>{draftStatus === "scheduled" && <label className="admin-wide">Publish date<input type="datetime-local" value={draftDate} onChange={(event) => setDraftDate(event.target.value)} required /></label>}</div><div className="admin-json-label"><label htmlFor="cms-json">{collection.key === "homepage" || collection.key === "about" || collection.key === "pages" ? "Page sections" : "Structured content"}</label><button type="button" className="admin-secondary-button admin-small" onClick={() => { setMediaError(""); setPickerOpen(true); }}><ImagePlus size={14} />Select media</button></div><p className="admin-help">Select a page section to edit its copy, links, media, and repeated items. Publishing updates the public page and keeps a revision.</p><StructuredFieldsEditor value={draftData} onChange={setDraftData} onValidityChange={setStructuredValid} onPickMedia={(path) => void chooseFieldMedia(path)} /><div className="admin-media-key"><span>Media field path for the picker above</span><input value={mediaKey} onChange={(event) => setMediaKey(event.target.value)} /></div><div className="admin-modal-actions"><button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Cancel</button><button type="submit" className="admin-primary-button">{draftStatus === "published" ? "Save and publish" : "Save changes"}</button></div></form></section></div>}
 
-    {pickerOpen && <div className={`admin-backdrop${activeSection ? " admin-section-media-backdrop" : ""}`}><section className="admin-modal admin-picker" role="dialog" aria-modal="true"><div className="admin-modal-header"><div><small>MEDIA LIBRARY</small><h2>Choose an asset</h2></div><button className="admin-icon-button" onClick={() => setPickerOpen(false)} aria-label="Close"><X size={18} /></button></div><div className="admin-toolbar"><label><Search size={14} /><input value={mediaSearch} onChange={(event) => setMediaSearch(event.target.value)} placeholder="Search files" /></label><select value={mediaCategory} onChange={(event) => setMediaCategory(event.target.value)}><option value="all">All categories</option>{mediaCategories.map((item) => <option key={item}>{item}</option>)}</select></div><div className="admin-picker-grid">{media.map((item) => <button key={item.id} onClick={() => chooseAsset(item)}>{item.mimeType.startsWith("video/") ? <video src={item.url} muted preload="metadata" /> : <img src={item.url} alt={item.altText || item.title} loading="lazy" />}<span>{item.filename}</span></button>)}</div>{!media.length && <EmptyState title="No matching media" detail="Import or upload media to use it in this content record." />}</section></div>}
+    {pickerOpen && <div className="admin-backdrop admin-media-picker-backdrop">
+      <section className="admin-modal admin-picker" role="dialog" aria-modal="true" aria-busy={mediaLoading}>
+        <div className="admin-modal-header"><div><small>MEDIA LIBRARY</small><h2>Choose an asset</h2></div><button type="button" className="admin-icon-button" onClick={() => setPickerOpen(false)} aria-label="Close"><X size={18} /></button></div>
+        <div className="admin-toolbar"><label><Search size={14} /><input value={mediaSearch} onChange={(event) => setMediaSearch(event.target.value)} placeholder="Search files" /></label><select value={mediaCategory} onChange={(event) => setMediaCategory(event.target.value)}><option value="all">All categories</option>{mediaCategories.map((item) => <option key={item}>{item}</option>)}</select><select value={mediaType} onChange={(event) => setMediaType(event.target.value)} aria-label="Filter media type"><option value="all">Images and videos</option><option value="image">Images</option><option value="video">Videos</option></select></div>
+        <div className="admin-picker-grid">{media.map((item) => <button type="button" key={item.id} onClick={() => chooseAsset(item)}>{item.mimeType.startsWith("video/") ? <video src={item.url} muted preload="metadata" /> : <img src={item.url} alt={item.altText || item.title} loading="lazy" />}<span>{item.filename}</span></button>)}</div>
+        {mediaLoading && !media.length && <div className="admin-loading-row"><span className="admin-spinner" />Loading media library…</div>}
+        {mediaError && <div className="admin-alert" role="alert">{mediaError}</div>}
+        {!mediaLoading && !mediaError && !media.length && <EmptyState title="No matching media" detail="Import or upload media to use it in this content record." />}
+        {media.length > 0 && mediaOffset < mediaTotal && <div className="admin-modal-actions"><button type="button" className="admin-secondary-button" disabled={mediaLoading} onClick={() => void loadMedia(false)}>{mediaLoading ? "Loading…" : "Load more media"}</button></div>}
+      </section>
+    </div>}
 
     {selectedMedia && <MediaDetails item={selectedMedia} close={() => setSelectedMedia(null)} edit={() => { setMediaDraft({ ...selectedMedia }); setMediaEditor(selectedMedia); setSelectedMedia(null); }} remove={() => void deleteAsset(selectedMedia)} copied={() => message("Media URL copied.")} />}
     {mediaEditor && <div className="admin-backdrop"><section className="admin-modal admin-editor" role="dialog" aria-modal="true"><div className="admin-modal-header"><div><small>MEDIA DETAILS</small><h2>Edit asset details</h2></div><button className="admin-icon-button" onClick={() => setMediaEditor(null)} aria-label="Close"><X size={18} /></button></div><form onSubmit={saveMedia}><div className="admin-form-grid"><label>Title<input value={mediaDraft.title ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, title: event.target.value })} required /></label><label>Category<select value={mediaDraft.category ?? "Other"} onChange={(event) => setMediaDraft({ ...mediaDraft, category: event.target.value })}>{mediaCategories.map((item) => <option key={item}>{item}</option>)}</select></label><label className="admin-wide">Alt text<input value={mediaDraft.altText ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, altText: event.target.value })} /></label><label className="admin-wide">Caption<input value={mediaDraft.caption ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, caption: event.target.value })} /></label><label className="admin-wide">Description<textarea rows={3} value={mediaDraft.description ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, description: event.target.value })} /></label><label>Creator<input value={mediaDraft.creator ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, creator: event.target.value })} /></label><label>License<input value={mediaDraft.license ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, license: event.target.value })} /></label><label>Source URL<input value={mediaDraft.sourceUrl ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, sourceUrl: event.target.value })} /></label><label>License URL<input value={mediaDraft.licenseUrl ?? ""} onChange={(event) => setMediaDraft({ ...mediaDraft, licenseUrl: event.target.value })} /></label></div><div className="admin-modal-actions"><button type="button" className="admin-secondary-button" onClick={() => setMediaEditor(null)}>Cancel</button><button className="admin-primary-button">Save media details</button></div></form></section></div>}
@@ -461,13 +489,13 @@ function Login({ email, password, remember, showPassword, resetHelp, error, onEm
 function SettingsHub({ mode, open }: { mode: "website" | "footer"; open: (key: string) => void }) {
   const groups = mode === "footer" ? [{ title: "Footer content", keys: ["siteSettings", "navigation"] }] : [
     { title: "Pages and sections", keys: ["pages", "financialGuides", "studentSupport", "parentGuides", "faqs", "interviewQuestions"] },
-    { title: "Navigation and site records", keys: ["navigation", "blogCategories", "imageCredits", "branches"] },
+    { title: "Site records", keys: ["blogCategories", "imageCredits", "branches"] },
     { title: "Search and policy", keys: ["seoSettings", "privacyPolicy"] },
   ];
   return <div className="admin-content"><div className="admin-page-heading"><div><small>{mode === "footer" ? "WEBSITE / FOOTER" : "WEBSITE / SETTINGS"}</small><h1>{mode === "footer" ? "Footer Settings" : "Website Settings"}</h1><p>{mode === "footer" ? "Edit the shared brand and contact record or the footer navigation record already used by the site." : "Manage existing route sections, main navigation, policies, search settings, and supporting content records."}</p></div></div>{groups.map((group) => <section className="admin-settings-group" key={group.title}><div className="admin-card-heading"><h2>{group.title}</h2></div><div className="admin-settings-grid">{group.keys.map((key) => {
     const item = cmsCollections.find((entry) => entry.key === key);
     if (!item) return null;
-    const detail = key === "pages" ? "Open the page selector and edit existing route sections one at a time." : key === "navigation" ? mode === "footer" ? "Edit footer navigation columns and links." : "Edit the nine primary navigation items and dropdown links." : item.description;
+      const detail = key === "pages" ? "Open the page selector and edit existing route sections one at a time." : key === "navigation" ? "Edit footer navigation columns and links." : item.description;
     return <button type="button" key={key} className="admin-settings-card" onClick={() => open(key)}><span className="admin-settings-card-icon">{key === "navigation" ? <Globe2 size={18} /> : key === "seoSettings" || key === "privacyPolicy" ? <Shield size={18} /> : key === "siteSettings" ? <Settings2 size={18} /> : <FileText size={18} />}</span><span><strong>{mode === "footer" && key === "siteSettings" ? "Logo, contact and company details" : mode === "footer" && key === "navigation" ? "Footer navigation columns" : item.label}</strong><small>{detail}</small></span><ArrowUpRight size={16} /></button>;
   })}</div></section>)}</div>;
 }
